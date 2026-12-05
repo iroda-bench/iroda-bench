@@ -10,7 +10,7 @@ INSPECT = $(UV_RUN) inspect
 # Quote values that are passed to the shell as single arguments.
 quote = '$(subst ','"'"',$(1))'
 
-.PHONY: help setup tasks lint format format-check test test-docker test-all test-providers check \
+.PHONY: help setup tasks lint format format-check test test-docker test-all test-providers test-harness check \
 	docker-build eval-model eval-agent logs view log-header log-config require-log \
 	mcp seed-preview
 
@@ -29,6 +29,7 @@ help:
 	  '  test-docker  Run Docker tests' \
 	  '  test-all     Run the full test suite with Docker' \
 	  '  test-providers Check provider resolution with optional SDKs' \
+	  '  test-harness Build and run the bundled agent harnesses' \
 	  '  docker-build Build the reference agent image, or a bundled one with HARNESS' \
 	  '' \
 	  'Evaluations' \
@@ -74,6 +75,9 @@ test-all:
 
 test-providers:
 	uv run --locked --extra providers pytest -m providers
+
+test-harness:
+	uv run --locked --extra providers pytest -m harness
 
 check: lint format-check test
 

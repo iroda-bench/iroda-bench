@@ -200,3 +200,23 @@ def test_harness_roundtrip(tmp_path, monkeypatch, harness, case):
     )
     assert log.eval.metadata["harness"] == harness
     assert log.eval.metadata["command"] == BUNDLED_COMMAND
+
+
+def test_bundled_harnesses_match_their_folders():
+    folders = {
+        path.parent.name
+        for path in (ROOT / "harnesses").glob("*/compose.yaml")
+        if path.parent.name != "local"
+    }
+    assert folders == set(BUNDLED_HARNESSES)
+
+
+@pytest.mark.parametrize("guide", ["docs/agent.en.md", "docs/agent.hu.md"])
+def test_guides_list_the_pinned_versions(guide):
+    dockerfile = (ROOT / "harnesses" / "Dockerfile").read_text()
+    pinned = re.findall(r'npm install --global "(@?[\w./-]+)@\$\{(\w+)\}"', dockerfile)
+    versions = dict(re.findall(r"^ARG (\w+_VERSION)=(\S+)$", dockerfile, re.MULTILINE))
+    text = (ROOT / guide).read_text()
+    assert len(pinned) == len(BUNDLED_HARNESSES)
+    for package, arg in pinned:
+        assert f"`{package}` {versions[arg]}" in text, package
