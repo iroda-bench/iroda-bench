@@ -533,9 +533,28 @@ const harnesses = {
     );
     const promptFile = join(home, "prompt.txt");
     writeFileSync(promptFile, prompt);
+    const debugFile = join(home, "grok-debug.log");
+    // On failure, show why an MCP server failed: Grok only says it has no tools.
+    const reportMcp = () => {
+      let log = "";
+      try {
+        log = readFileSync(debugFile, "utf8");
+      } catch {
+        return;
+      }
+      // Keep the level, the module and the message of lines from MCP modules.
+      const lines = log
+        .split("\n")
+        .map((line) => line.match(/^\S+\s+(\w+)\s.*?\s(\w+(?:::\w+)+): (.*)$/))
+        .filter((match) => match && match[1] !== "DEBUG" && /mcp/i.test(match[2]))
+        .map(([, level, module, message]) => `${level} ${module}: ${message}`.slice(0, 240));
+      process.stderr.write(`grok MCP log:\n${[...new Set(lines)].slice(0, 8).join("\n")}\n`);
+    };
     const output = await run(
       "grok",
       [
+        "--debug-file",
+        debugFile,
         "--prompt-file",
         promptFile,
         "--verbatim",
@@ -579,9 +598,15 @@ const harnesses = {
         },
         cwd: work,
       },
-    );
+    ).catch((error) => {
+      reportMcp();
+      throw error;
+    });
     const result = JSON.parse(output.slice(output.indexOf("{")));
-    if (result.is_error) throw new Error(`grok returned an error: ${result.result ?? "no output"}`);
+    if (result.is_error) {
+      reportMcp();
+      throw new Error(`grok returned an error: ${result.result ?? "no output"}`);
+    }
     return result.result ?? "";
   },
 
