@@ -85,3 +85,16 @@ def test_dataset_rejects_duplicate_ids(tmp_path):
     path.write_text(f"{first}\n{first}\n", encoding="utf-8")
     with pytest.raises(ValueError, match="unique IDs"):
         load_tasks(path)
+
+
+@pytest.mark.parametrize(
+    ("model", "api_key"),
+    [
+        ("openrouter/qwen/qwen3-235b-a22b-2507", "OPENROUTER_API_KEY"),
+        ("hf-inference-providers/openai/gpt-oss-120b", "HF_TOKEN"),
+    ],
+)
+def test_default_install_resolves_hosted_providers(monkeypatch, model, api_key):
+    # These providers must work without `--extra providers`. No request is sent.
+    monkeypatch.setenv(api_key, "placeholder")
+    assert get_model(model).name == model.split("/", 1)[1]

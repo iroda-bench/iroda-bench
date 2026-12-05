@@ -36,6 +36,8 @@ A tesztelendő modell Inspect-azonosítóját a `--model` kapcsolóval add meg. 
 | OpenAI | `openai/<modell>` | `OPENAI_API_KEY` | Az alaptelepítés része |
 | Anthropic | `anthropic/<modell>` | `ANTHROPIC_API_KEY` | Az `uv run` kapcsolóihoz add hozzá a `--extra providers` opciót |
 | Google Gemini | `google/<modell>` | `GOOGLE_API_KEY` | Az `uv run` kapcsolóihoz add hozzá a `--extra providers` opciót |
+| OpenRouter | `openrouter/<gyártó>/<modell>` | `OPENROUTER_API_KEY` | Az alaptelepítés része |
+| Hugging Face Inference Providers | `hf-inference-providers/<szervezet>/<modell>` | `HF_TOKEN` | Az alaptelepítés része |
 
 Olyan modellt adj meg, amely a fiókodban elérhető. A példa egyetlen mintafeladattal kezd, majd a teljes feladatkészletet futtatja. A szolgáltatói modellhívások díjkötelesek lehetnek. [Inspect modellkonfiguráció](https://inspect.aisi.org.uk/models.html)
 
@@ -47,6 +49,8 @@ uv run --locked inspect eval benchmark.py@model_benchmark \
 uv run --locked inspect eval benchmark.py@agent_benchmark \
   --model openai/gpt-4.1-mini --log-dir logs/agent
 ~~~
+
+Az OpenRouter és a Hugging Face Inference Providers az alaptelepítés OpenAI-kliensét használja. Az előtag után a szolgáltató katalógusában szereplő modellazonosítót add meg, például `openrouter/qwen/qwen3-235b-a22b-2507` vagy `hf-inference-providers/openai/gpt-oss-120b`. A Hugging Face-nél a kiszolgáló szolgáltatót az azonosító végére írt `:<szolgáltató>` taggal rögzítheted. Eszközhívást támogató modellt válassz. Az eredmények közlésekor jelöld a ténylegesen kiszolgáló szolgáltatót, mert ugyanazt a modellazonosítót különböző háttérrendszerek is kiszolgálhatják. [OpenRouter az Inspectben](https://inspect.aisi.org.uk/providers#openrouter) · [Hugging Face Inference Providers az Inspectben](https://inspect.aisi.org.uk/providers#hugging-face-inference-providers)
 
 Az első két parancs az IRODA rögzített modellciklusát használja. A harmadik minden próbálkozásnál külön konténerben indítja a mellékelt referencia-agentet. Saját futtatható programhoz lásd az [agentintegrációs útmutatót](agent.hu.md).
 
