@@ -4,6 +4,11 @@
 ARG PYTHON_IMAGE=python:3.12.10-slim-bookworm@sha256:fd95fa221297a88e1cf49c55ec1828edd7c5a428187e67b5d1805692d11588db
 ARG NODE_IMAGE=node:22.23.5-bookworm-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb
 
+# A pinned official Python image of the same Debian release as NODE_IMAGE. The
+# Node image has no system CA store or Python, so harnesses that need either
+# copy them from here.
+FROM ${PYTHON_IMAGE} AS python
+
 FROM ${NODE_IMAGE} AS base
 ARG NODE_IMAGE
 LABEL org.opencontainers.image.base.name="${NODE_IMAGE}"
@@ -96,20 +101,23 @@ LABEL org.opencontainers.image.title="iroda-harness-grok-build" \
       org.opencontainers.image.version="@xai-official/grok@${GROK_BUILD_VERSION}"
 
 FROM base AS goose
+ARG PYTHON_IMAGE
 ARG GOOSE_VERSION=1.61.1
 USER root
 RUN npm install --global "@aaif/goose-acp@${GOOSE_VERSION}" && npm cache clean --force
+# Goose builds its HTTP client from the system CA store and fails without one,
+# even for the loopback proxies.
+COPY --from=python /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/ca-certificates.crt
 COPY harnesses/run.mjs /opt/iroda/run.mjs
 USER node
 ENV IRODA_HARNESS=goose
-LABEL org.opencontainers.image.title="iroda-harness-goose" \
+LABEL io.iroda.python-image="${PYTHON_IMAGE}" \
+      org.opencontainers.image.title="iroda-harness-goose" \
       org.opencontainers.image.version="@aaif/goose-acp@${GOOSE_VERSION}"
 
-# Freehand is a Python CLI. It runs on the Python runtime of a pinned official
-# image of the same Debian release as NODE_IMAGE, with the OpenSSL and SQLite
-# libraries that runtime links to. Its packages are pinned in requirements.txt.
-FROM ${PYTHON_IMAGE} AS python
-
+# Freehand is a Python CLI. It runs on the Python runtime of PYTHON_IMAGE, with
+# the OpenSSL and SQLite libraries that runtime links to. Its packages are
+# pinned in requirements.txt.
 FROM base AS freehand
 ARG PYTHON_IMAGE
 ARG FREEHAND_VERSION=0.1.2
