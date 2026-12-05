@@ -17,11 +17,21 @@ from inspect_ai.tool import mcp_server_stdio
 from inspect_ai.util import sandbox
 
 from iroda import SEED
+from iroda_bench.provenance import (
+    MODEL_HARNESS,
+    check_harness,
+    docker_info,
+    host_info,
+    image_info,
+    source_info,
+)
 from iroda_bench.scoring import AnswerTask, InsertTask, load_tasks, score
 
 ROOT = Path(__file__).resolve().parents[1]
 DATASET = ROOT / "iroda_bench" / "tasks.jsonl"
 SYSTEM_PROMPT = "Az IRODA eszközeivel oldd meg a feladatot. Magyarul válaszolj."
+# Keep the end of long stderr output. The sandbox already caps it at 10 MiB.
+STDERR_LIMIT = 1_000_000
 
 
 @solver
@@ -85,6 +95,7 @@ def run_agent(cases: dict[str, AnswerTask | InsertTask], command: str | None):
                     timeout=110,
                     timeout_retry=False,
                 )
+                await record_agent(state, result)
                 if not result.success:
                     raise RuntimeError(
                         f"Agent command failed ({result.returncode}): {result.stderr[-2000:]}"
@@ -97,6 +108,21 @@ def run_agent(cases: dict[str, AnswerTask | InsertTask], command: str | None):
                 return state
 
     return solve
+
+
+async def record_agent(state, result) -> None:
+    """Keep the executable's exit status, stderr and image with the trial."""
+    stderr = result.stderr
+    truncated = len(stderr) > STDERR_LIMIT
+    if truncated:
+        stderr = stderr[-STDERR_LIMIT:]
+    image = await image_info(sandbox())
+    state.metadata["agent"] = {
+        "returncode": result.returncode,
+        "stderr": stderr,
+        "stderr_truncated": truncated,
+        "image": image,
+    }
 
 
 @scorer(metrics=[accuracy()])
@@ -113,7 +139,28 @@ def office_score(cases: dict[str, AnswerTask | InsertTask]):
     return evaluate
 
 
-def make_task(command: str | None = None) -> Task:
+def run_metadata(command: str | None, harness: str) -> dict:
+    metadata = {
+        "seed_sha256": hashlib.sha256(SEED.read_bytes()).hexdigest(),
+        "tasks_sha256": hashlib.sha256(DATASET.read_bytes()).hexdigest(),
+        "mode": "model" if command is None else "agent",
+        "harness": harness,
+        "source": source_info(ROOT),
+        "host": host_info(),
+    }
+    if command is not None:
+        metadata["command"] = command
+        metadata["docker"] = docker_info()
+    return metadata
+
+
+def make_task(command: str | None = None, harness: str | None = None) -> Task:
+    if command is None:
+        if harness not in (None, MODEL_HARNESS):
+            raise ValueError("Model mode always uses the fixed IRODA loop.")
+        harness = MODEL_HARNESS
+    else:
+        harness = check_harness("reference" if harness is None else harness)
     cases = {case.id: case for case in load_tasks(DATASET)}
     return Task(
         dataset=[
@@ -127,10 +174,7 @@ def make_task(command: str | None = None) -> Task:
         sandbox=("docker", str(ROOT / "environment" / "compose.yaml"))
         if command is not None
         else None,
-        metadata={
-            "seed_sha256": hashlib.sha256(SEED.read_bytes()).hexdigest(),
-            "tasks_sha256": hashlib.sha256(DATASET.read_bytes()).hexdigest(),
-        },
+        metadata=run_metadata(command, harness),
         time_limit=120,
         turn_limit=20,
         version="0.1.0",

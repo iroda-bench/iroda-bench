@@ -9,15 +9,23 @@ This guide is for executable agents evaluated by `agent_benchmark`. Agents modif
 ## Build and run
 
 1. Install the host dependencies and verify the bundled Docker agent with `uv run --locked pytest -m docker`.
-2. Build your executable, dependencies, and any static assets into a Linux image. Start with the [bundled Dockerfile](../environment/Dockerfile) and [Compose file](../environment/compose.yaml). If you extend the bundled build context, allow the new source files in [`.dockerignore`](../.dockerignore) or use a dedicated context. Keep benchmark data, expected answers and credentials outside the agent image and filesystem mounts.
+2. Build your executable, dependencies, and any static assets into a Linux image. Start with the [bundled Dockerfile](../environment/Dockerfile) and [Compose file](../environment/compose.yaml). If you extend the bundled build context, allow the new source files in [`.dockerignore`](../.dockerignore) or use a dedicated context. Keep benchmark data, expected answers and credentials outside the agent image and filesystem mounts. Set the `org.opencontainers.image.revision` label to your agent's source revision. The log records image labels with the image ID.
 3. In your Compose file, provide a running `default` service with a long-lived command such as `sleep infinity`. Keep the bundled `network_mode: none` for a comparable isolated run. The model and MCP proxies remain reachable on container loopback.
-4. Select the model with `--model` as described in the [run guide](benchmark.en.md). Start with a single read case, then try the write case and the complete run.
+4. Select the model with `--model` as described in the [run guide](benchmark.en.md). Name the harness with `-T harness=<name>` and use it in the log path, `logs/<model>/<name>/`. Give each image or command you compare its own name. Start with a single read case, then try the write case and the complete run.
 
 ~~~sh
 uv run --locked inspect eval benchmark.py@agent_benchmark \
   --model openai/gpt-4.1-mini --sample-id office-date \
   --sandbox docker:/absolute/path/compose.yaml \
+  -T harness=my-agent --log-dir logs/openai_gpt-4.1-mini/my-agent \
   -T 'command=python /app/my_agent.py'
+~~~
+
+The Makefile builds the same command and log path:
+
+~~~sh
+make eval-agent MODEL=openai/gpt-4.1-mini SAMPLE=office-date HARNESS=my-agent \
+  COMPOSE=path/compose.yaml COMMAND='python /app/my_agent.py'
 ~~~
 
 The runner splits the command into arguments and executes it without a shell. Install wrappers into the image if you need a shell script or a CLI-specific adapter. Review the [reference executable](../environment/example_agent.py) for a complete example.
@@ -28,7 +36,7 @@ The runner splits the command into arguments and executes it without a shell. In
 | --- | --- |
 | stdin | One Hungarian task prompt in UTF-8, followed by EOF. |
 | stdout | Final answer in UTF-8. The runner trims surrounding whitespace. Emit a single JSON object for tasks that request one. |
-| stderr and exit status | Use stderr for diagnostics. A nonzero exit is a run error, with the end of stderr included in the error message. |
+| stderr and exit status | Use stderr for diagnostics. The log keeps stderr and the exit status for every trial, up to the last million characters. A nonzero exit is a run error, with the end of stderr included in the error message. |
 | `IRODA_MCP_CONFIG` | JSON object for the local Streamable HTTP MCP server. Use `url` and pass any `headers` when connecting. Initialize a session and discover the tools with `tools/list`. The configuration can differ per attempt. |
 | `IRODA_MODEL` | The model alias `inspect`. Use it in requests to the model proxy. The host runner selects the real provider model. |
 | `OPENAI_BASE_URL` | Local model proxy base URL, including `/v1`. |

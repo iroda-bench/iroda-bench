@@ -12,6 +12,12 @@ def model_benchmark():
 
 
 @task
-def agent_benchmark(command: str = "python /app/example_agent.py"):
-    """Evaluate a complete agent command inside a Docker sandbox."""
-    return make_task(command=command)
+def agent_benchmark(
+    command: str = "python /app/example_agent.py", harness: str = "reference"
+):
+    """Evaluate a complete agent command inside a Docker sandbox.
+
+    `harness` labels the agent build and command in the log and names its log
+    folder. Give each distinct image or command its own name.
+    """
+    return make_task(command=command, harness=harness)

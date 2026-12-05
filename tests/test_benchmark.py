@@ -12,6 +12,7 @@ from inspect_ai.model import (
 from inspect_ai.tool import ToolCall
 
 from iroda import SEED
+from iroda_bench.provenance import MODEL_HARNESS, check_harness
 from iroda_bench.runner import DATASET, make_task
 from iroda_bench.scoring import load_tasks
 
@@ -77,6 +78,44 @@ def test_benchmark_roundtrip(tmp_path, monkeypatch, mode, case):
     ] * epochs
     assert SEED.read_bytes() == seed_bytes
     assert not list(tmp_path.glob("iroda-*"))
+
+    metadata = log.eval.metadata
+    assert metadata["mode"] == mode
+    assert metadata["harness"] == ("reference" if mode == "agent" else MODEL_HARNESS)
+    assert set(metadata["host"]) >= {"platform", "python", "sqlite"}
+    assert "commit" in metadata["source"] or "error" in metadata["source"]
+    if mode == "model":
+        assert "command" not in metadata
+        assert all("agent" not in sample.metadata for sample in log.samples)
+        return
+    assert metadata["command"] == command
+    assert metadata["docker"]["server"]
+    for sample in log.samples:
+        agent = sample.metadata["agent"]
+        assert agent["returncode"] == 0
+        assert agent["stderr_truncated"] is False
+        assert agent["image"]["id"].startswith("sha256:")
+        assert agent["image"]["network_mode"] == "none"
+
+
+@pytest.mark.parametrize("name", ["reference", "my-agent", "v2.1_test", "A" * 64])
+def test_harness_names_accepted(name):
+    assert check_harness(name) == name
+    assert make_task("python /app/x.py", name).metadata["harness"] == name
+
+
+@pytest.mark.parametrize(
+    "name", ["", "../x", "a/b", "-x", ".x", "a b", "A" * 65, MODEL_HARNESS]
+)
+def test_harness_names_rejected(name):
+    with pytest.raises(ValueError, match="Harness name"):
+        make_task("python /app/x.py", name)
+
+
+def test_model_mode_keeps_fixed_harness():
+    assert make_task().metadata["harness"] == MODEL_HARNESS
+    with pytest.raises(ValueError, match="fixed IRODA loop"):
+        make_task(None, "reference")
 
 
 def test_dataset_rejects_duplicate_ids(tmp_path):
