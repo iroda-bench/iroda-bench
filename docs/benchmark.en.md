@@ -98,7 +98,7 @@ The Makefile wraps the same Inspect commands. For example, with Ollama ready:
 make eval-model MODEL=ollama/qwen3:4b SAMPLE=office-date
 ~~~
 
-Use `make eval-agent` for agent mode. Omit `SAMPLE` for a full run. Set `BASE_URL` for a custom endpoint and `LOG_DIR` to change the log root from `logs`. For a bundled harness, pass only `HARNESS=codex`, `claude-code`, `gemini-cli` or `opencode`, as in [Run a bundled harness](agent.en.md#run-a-bundled-harness). For your own agent, pass `HARNESS` with a name for it, and `COMMAND` or `COMPOSE` for the command and Compose file, as in the [agent integration guide](agent.en.md). Pass extra Inspect flags with `INSPECT_ARGS`, such as `INSPECT_ARGS='--epochs 3 --display plain'`. To load optional provider SDKs, pass `UV_RUN_ARGS='--extra providers'`. Run `make help` for the remaining targets.
+Use `make eval-agent` for agent mode. Omit `SAMPLE` for a full run. Set `BASE_URL` for a custom endpoint and `LOG_DIR` to change the log root from `logs`. For a bundled harness, pass only `HARNESS=codex`, `claude-code`, `gemini-cli`, `opencode`, `qwen-code`, `goose`, `grok-build`, `dsh` or `pi`, as in [Run a bundled harness](agent.en.md#run-a-bundled-harness). For your own agent, pass `HARNESS` with a name for it, and `COMMAND` or `COMPOSE` for the command and Compose file, as in the [agent integration guide](agent.en.md). Pass extra Inspect flags with `INSPECT_ARGS`, such as `INSPECT_ARGS='--epochs 3 --display plain'`. To load optional provider SDKs, pass `UV_RUN_ARGS='--extra providers'`. Run `make help` for the remaining targets.
 
 | Option | When to use it |
 | --- | --- |

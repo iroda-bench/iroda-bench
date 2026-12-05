@@ -32,7 +32,7 @@ The runner splits the command into arguments and executes it without a shell. In
 
 ## Run a bundled harness
 
-Four ready-made agent CLIs run without an image of your own. Each has its own image, built from the [harness Dockerfile](../harnesses/Dockerfile) with the CLI version pinned, and its own Compose file. The harness name selects both, and the Makefile builds the log path.
+Nine ready-made agent CLIs run without an image of your own. Each has its own image, built from the [harness Dockerfile](../harnesses/Dockerfile) with the CLI version pinned, and its own Compose file. The harness name selects both, and the Makefile builds the log path.
 
 ~~~sh
 make eval-agent MODEL=openai/gpt-4.1-mini SAMPLE=office-date HARNESS=codex
@@ -47,10 +47,17 @@ uv run --locked inspect eval benchmark.py@agent_benchmark \
 | `claude-code` | `@anthropic-ai/claude-code` 2.1.337 | Anthropic Messages | `--extra providers` |
 | `gemini-cli` | `@google/gemini-cli` 0.72.0 | Google Gemini | `--extra providers` |
 | `opencode` | `opencode-ai` 1.19.6 | OpenAI Chat Completions | Base install |
+| `qwen-code` | `@qwen-code/qwen-code` 0.29.4 | OpenAI Chat Completions | Base install |
+| `goose` | `@aaif/goose-acp` 1.61.1 | OpenAI Chat Completions | Base install |
+| `grok-build` | `@xai-official/grok` 1.0.104 | OpenAI Chat Completions | Base install |
+| `dsh` | `@deepseek-ai/dsh` 0.2.2-rc.5 | OpenAI Chat Completions | Base install |
+| `pi` | `@earendil-works/pi-coding-agent` 1.8.0 | OpenAI Chat Completions | Base install |
 
 The bridge needs the Anthropic and Google SDKs on the host for `claude-code` and `gemini-cli`. The Makefile adds `--extra providers` for them. Claude Code is proprietary software, so build its image locally and do not publish it.
 
 The shared [wrapper](../harnesses/run.mjs) only connects the CLI to the benchmark. It passes the case prompt unchanged and adds no instructions. It points the CLI at the model proxy and the IRODA MCP server, gives each trial a fresh home directory, and turns off telemetry and update checks. It removes the built-in tools that act outside the conversation: shell, files, web, images, skills and subagents. Each CLI keeps its own system prompt, loop and conversation-internal tools, such as plans and to-do lists. The [harness tests](../tests/test_harnesses.py) list the extra tools each CLI may offer and fail when an upgrade adds another.
+
+A few CLIs reach the IRODA tools differently. Grok Build offers MCP tools only through its own `search_tool` and `use_tool` meta-tools, so the model looks a tool up before calling it. Qwen Code and pi are set to list the IRODA tools directly, as the other CLIs do, instead of behind a tool search. Goose keeps its `load_skill` tool, which has no switch in 1.61.1 and only returns instructions. DeepSeek Harness (`dsh`) is a developer preview, so pin and compare its version with care. The wrapper waits until the MCP port accepts connections before it starts any CLI, because some CLIs connect once at startup and do not retry.
 
 To upgrade a CLI, change its version in the Dockerfile and run `uv run --locked --extra providers pytest -m harness`. The image labels record the CLI version and the base image, so compare runs by these labels as well as by harness name. Set `NODE_IMAGE` in the environment to build from a registry mirror or another base image. Keep harnesses you do not commit in `harnesses/local/`, which git ignores, and run them with `COMPOSE` and `COMMAND`.
 

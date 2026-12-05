@@ -1,0 +1,14 @@
+services:
+  default:
+    build:
+      context: ../..
+      dockerfile: harnesses/Dockerfile
+      target: grok-build
+      # Set NODE_IMAGE in the environment to build from a mirror or another
+      # pinned base image. The image label records the base that was used.
+      args:
+        - NODE_IMAGE
+    command: ["sleep", "infinity"]
+    init: true
+    network_mode: none
+    stop_grace_period: 1s

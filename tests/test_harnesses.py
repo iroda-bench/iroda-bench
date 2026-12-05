@@ -54,9 +54,33 @@ INTERNAL_TOOLS = {
     "claude-code": {"DeferredToolPlaceholder"},
     "gemini-cli": {"update_topic", "enter_plan_mode"},
     "opencode": {"todowrite"},
+    "dsh": {
+        "list_mcp_resources",
+        "list_mcp_resource_templates",
+        "read_mcp_resource",
+        "todo_write",
+        "get_goal",
+        "create_goal",
+        "update_goal",
+    },
+    "qwen-code": {"tool_search", "tool_call"},
+    # Goose 1.61.1 has no switch for its bundled skills. They only return
+    # instructions, and the shell and web tools they would use are off.
+    "goose": {"load_skill"},
+    "grok-build": {
+        "todo_write",
+        "enter_plan_mode",
+        "exit_plan_mode",
+        "ask_user_question",
+        "session_title",
+    },
+    "pi": set(),
 }
+# Grok Build offers MCP tools only through these two meta-tools. The model finds a
+# tool with `search_tool`, then calls it with `use_tool` by its `<server>__<tool>` key.
+META_TOOLS = {"grok-build": {"search_tool", "use_tool"}}
 # How each CLI names the tools of the `iroda` MCP server.
-PREFIXES = ("mcp__iroda__", "mcp_iroda_", "iroda_", "")
+PREFIXES = ("mcp__iroda__", "mcp_iroda_", "iroda__", "iroda_", "")
 
 
 def iroda_tool_names(directory) -> set[str]:
@@ -155,17 +179,30 @@ def test_harness_roundtrip(tmp_path, monkeypatch, harness, case):
         offered = {tool.name: iroda_name(tool.name, names) for tool in tools}
         requests.append(offered)
         results = [message for message in messages if message.role == "tool"]
+        last = results[-1] if results else None
+        side_call = harness in META_TOOLS and not META_TOOLS[harness] <= set(offered)
+        # A meta-tool harness first finds the tool, then calls it by catalog key.
+        if tools and not side_call and harness in META_TOOLS and last is None:
+            call = ToolCall(
+                id="call_0", function="search_tool", arguments={"query": tool_name}
+            )
+        elif tools and last is not None and last.function == "search_tool":
+            assert f"iroda__{tool_name}" in last.text
+            call = ToolCall(
+                id="call_1",
+                function="use_tool",
+                arguments={"tool_name": f"iroda__{tool_name}", "tool_input": args},
+            )
         # Requests without tools are the CLI's own side calls, such as titles.
-        if results or not tools:
-            if results:
-                assert expected_in_result in results[-1].text
-                assert not results[-1].text.lstrip().startswith("[")
+        elif last is not None or not tools or side_call:
+            if last is not None:
+                assert expected_in_result in last.text
+                assert not last.text.lstrip().startswith("[")
             return ModelOutput.from_content("model", completion)
-        name = next(full for full, short in offered.items() if short == tool_name)
-        message = ChatMessageAssistant(
-            content="",
-            tool_calls=[ToolCall(id="call_1", function=name, arguments=args)],
-        )
+        else:
+            name = next(full for full, short in offered.items() if short == tool_name)
+            call = ToolCall(id="call_1", function=name, arguments=args)
+        message = ChatMessageAssistant(content="", tool_calls=[call])
         return ModelOutput(
             model="model",
             choices=[ChatCompletionChoice(message=message, stop_reason="tool_calls")],
@@ -188,7 +225,10 @@ def test_harness_roundtrip(tmp_path, monkeypatch, harness, case):
     assert with_tools
     for offered in with_tools:
         extra = {full for full, short in offered.items() if short is None}
-        assert extra <= INTERNAL_TOOLS[harness]
+        assert extra <= INTERNAL_TOOLS[harness] | META_TOOLS.get(harness, set())
+        if harness in META_TOOLS:
+            # The tool result checked in `respond` shows the call went through.
+            continue
         visible = {short for short in offered.values() if short is not None}
         assert ("feladat_letrehozas" in visible) == (case.kind == "task_insert")
         assert "irodai_kornyezet" in visible

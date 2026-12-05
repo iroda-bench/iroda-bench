@@ -53,3 +53,53 @@ USER node
 ENV IRODA_HARNESS=opencode
 LABEL org.opencontainers.image.title="iroda-harness-opencode" \
       org.opencontainers.image.version="opencode-ai@${OPENCODE_VERSION}"
+
+FROM base AS dsh
+ARG DSH_VERSION=0.2.2-rc.5
+USER root
+RUN npm install --global "@deepseek-ai/dsh@${DSH_VERSION}" && npm cache clean --force
+COPY harnesses/run.mjs /opt/iroda/run.mjs
+USER node
+ENV IRODA_HARNESS=dsh
+LABEL org.opencontainers.image.title="iroda-harness-dsh" \
+      org.opencontainers.image.version="@deepseek-ai/dsh@${DSH_VERSION}"
+
+FROM base AS pi
+ARG PI_VERSION=1.8.0
+USER root
+RUN npm install --global "@earendil-works/pi-coding-agent@${PI_VERSION}" && npm cache clean --force
+COPY harnesses/run.mjs /opt/iroda/run.mjs
+USER node
+ENV IRODA_HARNESS=pi
+LABEL org.opencontainers.image.title="iroda-harness-pi" \
+      org.opencontainers.image.version="@earendil-works/pi-coding-agent@${PI_VERSION}"
+
+FROM base AS qwen-code
+ARG QWEN_CODE_VERSION=0.29.4
+USER root
+RUN npm install --global "@qwen-code/qwen-code@${QWEN_CODE_VERSION}" && npm cache clean --force
+COPY harnesses/run.mjs /opt/iroda/run.mjs
+USER node
+ENV IRODA_HARNESS=qwen-code
+LABEL org.opencontainers.image.title="iroda-harness-qwen-code" \
+      org.opencontainers.image.version="@qwen-code/qwen-code@${QWEN_CODE_VERSION}"
+
+FROM base AS grok-build
+ARG GROK_BUILD_VERSION=1.0.104
+USER root
+RUN npm install --global "@xai-official/grok@${GROK_BUILD_VERSION}" && npm cache clean --force
+COPY harnesses/run.mjs /opt/iroda/run.mjs
+USER node
+ENV IRODA_HARNESS=grok-build
+LABEL org.opencontainers.image.title="iroda-harness-grok-build" \
+      org.opencontainers.image.version="@xai-official/grok@${GROK_BUILD_VERSION}"
+
+FROM base AS goose
+ARG GOOSE_VERSION=1.61.1
+USER root
+RUN npm install --global "@aaif/goose-acp@${GOOSE_VERSION}" && npm cache clean --force
+COPY harnesses/run.mjs /opt/iroda/run.mjs
+USER node
+ENV IRODA_HARNESS=goose
+LABEL org.opencontainers.image.title="iroda-harness-goose" \
+      org.opencontainers.image.version="@aaif/goose-acp@${GOOSE_VERSION}"

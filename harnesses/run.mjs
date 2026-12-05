@@ -8,6 +8,7 @@
 // the CLI's final answer on stdout. Everything else is the CLI's own design.
 
 import { spawn } from "node:child_process";
+import { connect } from "node:net";
 import { mkdtempSync, readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
@@ -334,7 +335,388 @@ const harnesses = {
       .map((event) => event.part.text)
       .join("");
   },
+
+  async dsh({ prompt, mcp, home, work, env }) {
+    // A Cordis patch over the shipped headless profile. JSON is valid YAML.
+    const patch = join(home, "iroda.cordis.yml");
+    writeFileSync(
+      patch,
+      JSON.stringify(
+        [
+          ...[
+            "tool-bash",
+            "tool-pwsh",
+            "tool-jobs",
+            "tool-fs",
+            "tool-fs-search",
+            "tool-working-directory",
+            "tool-skill",
+            "tool-web",
+            "web-search-deepseek",
+            "tool-subagent",
+            "tool-subagent-fork",
+            "tool-subagent-control",
+            "tool-agent-team",
+            "tool-workflow",
+          ].map((id) => ({ id, disabled: true })),
+          {
+            id: "llm-pi-ai",
+            config: {
+              providers: {
+                inspect: {
+                  apiKeyEnv: "INSPECT_API_KEY",
+                  api: "openai-completions",
+                  baseURL: env.OPENAI_BASE_URL,
+                  models: [{ id: env.IRODA_MODEL }],
+                },
+              },
+            },
+          },
+          { id: "agent-default-model", config: { provider: "inspect", model: env.IRODA_MODEL } },
+          {
+            insert: [
+              {
+                id: "mcp-iroda",
+                name: "@deepseek-ai/dsh-mcp-client",
+                config: {
+                  serverName: SERVER,
+                  transport: "streamable-http",
+                  url: mcp.url,
+                  headers: mcp.headers ?? {},
+                  failOnStartupError: true,
+                },
+              },
+            ],
+          },
+        ],
+        null,
+        2,
+      ),
+    );
+    return run("dsh", ["--profile", "headless", "--patch", patch, "-"], {
+      env: {
+        ...env,
+        DSH_HOME: join(home, ".dsh"),
+        DSH_TELEMETRY_DISABLED: "1",
+        INSPECT_API_KEY: PLACEHOLDER_KEY,
+      },
+      cwd: work,
+      input: prompt,
+    });
+  },
+
+  async "qwen-code"({ prompt, mcp, home, work, env }) {
+    const settings = join(home, ".qwen");
+    mkdirSync(settings);
+    writeFileSync(
+      join(settings, "settings.json"),
+      JSON.stringify(
+        {
+          general: { enableAutoUpdate: false },
+          privacy: { usageStatisticsEnabled: false },
+          telemetry: { enabled: false },
+          security: { folderTrust: { enabled: false } },
+          memory: { enableManagedAutoMemory: false, enableManagedAutoDream: false },
+          tools: {
+            exclude: [
+              "read_file",
+              "glob",
+              "grep_search",
+              "edit",
+              "write_file",
+              "notebook_edit",
+              "run_shell_command",
+              "monitor",
+              "task_stop",
+              "web_fetch",
+              "zoom_image",
+              "skill",
+              "agent",
+              "list_agents",
+              "send_message",
+              "manage_memory",
+              "search_memory",
+              "report_findings",
+              "record_artifact",
+              "enter_worktree",
+              "exit_worktree",
+              "cron_create",
+              "cron_list",
+              "cron_delete",
+              "loop_wakeup",
+            ],
+          },
+          mcpServers: {
+            [SERVER]: {
+              // Declare the IRODA tools up front instead of behind tool_search.
+              httpUrl: mcp.url,
+              headers: mcp.headers ?? {},
+              trust: true,
+              alwaysLoadTools: true,
+            },
+          },
+        },
+        null,
+        2,
+      ),
+    );
+    const output = await run(
+      "qwen",
+      [
+        "--auth-type",
+        "openai",
+        "--openai-base-url",
+        env.OPENAI_BASE_URL,
+        "--openai-api-key",
+        PLACEHOLDER_KEY,
+        "--model",
+        env.IRODA_MODEL,
+        "--approval-mode",
+        "yolo",
+        "--chat-recording",
+        "false",
+        "--output-format",
+        "json",
+      ],
+      { env, cwd: work, input: prompt },
+    );
+    const start = output.indexOf("[");
+    const result = JSON.parse(output.slice(start)).findLast((event) => event.type === "result");
+    if (!result || result.is_error) {
+      throw new Error(`qwen returned no result: ${JSON.stringify(result?.error ?? "no output")}`);
+    }
+    return result.result ?? "";
+  },
+
+  async "grok-build"({ prompt, mcp, home, work, env }) {
+    const grokHome = join(home, ".grok");
+    mkdirSync(grokHome);
+    const headers = Object.entries(mcp.headers ?? {}).map(
+      ([key, value]) => `${tomlString(key)} = ${tomlString(value)}`,
+    );
+    writeFileSync(
+      join(grokHome, "config.toml"),
+      [
+        `auto_update = false`,
+        ``,
+        `[models]`,
+        `default = ${tomlString(env.IRODA_MODEL)}`,
+        ``,
+        `[model.${tomlString(env.IRODA_MODEL)}]`,
+        `model = ${tomlString(env.IRODA_MODEL)}`,
+        `base_url = ${tomlString(env.OPENAI_BASE_URL)}`,
+        `env_key = "INSPECT_API_KEY"`,
+        `api_backend = "chat_completions"`,
+        ``,
+        `[features]`,
+        `telemetry = false`,
+        `feedback = false`,
+        `remote_fetch = false`,
+        `managed_config = false`,
+        `codebase_indexing = false`,
+        ``,
+        `[telemetry]`,
+        `trace_upload = false`,
+        ``,
+        `[diagnostics]`,
+        `error_reporting = false`,
+        ``,
+        `[mcp_servers.${SERVER}]`,
+        `url = ${tomlString(mcp.url)}`,
+        `enabled = true`,
+        ``,
+        `[mcp_servers.${SERVER}.headers]`,
+        ...headers,
+        ``,
+      ].join("\n"),
+    );
+    const promptFile = join(home, "prompt.txt");
+    writeFileSync(promptFile, prompt);
+    const output = await run(
+      "grok",
+      [
+        "--prompt-file",
+        promptFile,
+        "--verbatim",
+        "--output-format",
+        "json",
+        "--model",
+        env.IRODA_MODEL,
+        "--always-approve",
+        "--no-memory",
+        "--no-subagents",
+        "--disable-web-search",
+        "--disallowed-tools",
+        [
+          "run_terminal_command",
+          "get_command_or_subagent_output",
+          "kill_command_or_subagent",
+          "read_file",
+          "list_dir",
+          "grep",
+          "search_replace",
+          "write",
+          "monitor",
+          "scheduler_create",
+          "scheduler_list",
+          "scheduler_delete",
+          "workflow",
+          "image_gen",
+          "image_edit",
+          "image_to_video",
+          "reference_to_video",
+        ].join(","),
+      ],
+      {
+        env: {
+          ...env,
+          GROK_HOME: grokHome,
+          INSPECT_API_KEY: PLACEHOLDER_KEY,
+          DISABLE_TELEMETRY: "1",
+          DISABLE_ERROR_REPORTING: "1",
+          GROK_TELEMETRY_ENABLED: "false",
+        },
+        cwd: work,
+      },
+    );
+    const result = JSON.parse(output.slice(output.indexOf("{")));
+    if (result.is_error) throw new Error(`grok returned an error: ${result.result ?? "no output"}`);
+    return result.result ?? "";
+  },
+
+  async goose({ prompt, mcp, home, work, env }) {
+    const settings = join(env.XDG_CONFIG_HOME, "goose");
+    mkdirSync(settings, { recursive: true });
+    const base = new URL(env.OPENAI_BASE_URL);
+    // JSON is valid YAML. The bundled extensions that act outside the
+    // conversation are off; `tom` (context only) keeps its default.
+    writeFileSync(
+      join(settings, "config.yaml"),
+      JSON.stringify(
+        {
+          GOOSE_PROVIDER: "openai",
+          GOOSE_MODEL: env.IRODA_MODEL,
+          OPENAI_HOST: base.origin,
+          OPENAI_BASE_PATH: `${base.pathname.replace(/\/$/, "")}/chat/completions`.slice(1),
+          GOOSE_MODE: "auto",
+          GOOSE_TELEMETRY_ENABLED: false,
+          extensions: {
+            ...Object.fromEntries(
+              ["developer", "analyze", "apps", "summon", "extensionmanager", "scheduler"].map(
+                (name) => [name, { enabled: false, type: "platform", name, bundled: true }],
+              ),
+            ),
+            [SERVER]: {
+              enabled: true,
+              type: "streamable_http",
+              name: SERVER,
+              uri: mcp.url,
+              headers: mcp.headers ?? {},
+              timeout: 300,
+            },
+          },
+        },
+        null,
+        2,
+      ),
+    );
+    const output = await run(
+      "goose",
+      ["run", "--no-session", "--quiet", "--output-format", "json", "--instructions", "-"],
+      {
+        env: {
+          ...env,
+          OPENAI_API_KEY: PLACEHOLDER_KEY,
+          GOOSE_DISABLE_KEYRING: "true",
+          GOOSE_TELEMETRY_OFF: "1",
+        },
+        cwd: work,
+        input: prompt,
+      },
+    );
+    const result = JSON.parse(output.slice(output.indexOf("{")));
+    if (result.metadata?.status !== "completed") {
+      throw new Error(`goose did not complete: ${result.metadata?.status ?? "no status"}`);
+    }
+    // The answer is the text of the last assistant message.
+    const last = result.messages.findLast((message) => message.role === "assistant");
+    return (last?.content ?? [])
+      .filter((part) => part.type === "text")
+      .map((part) => part.text)
+      .join("");
+  },
+
+  async pi({ prompt, mcp, home, work, env }) {
+    const agentDir = join(home, ".pi", "agent");
+    mkdirSync(agentDir, { recursive: true });
+    writeFileSync(
+      join(agentDir, "models.json"),
+      JSON.stringify({
+        providers: {
+          inspect: {
+            name: "Inspect model proxy",
+            baseUrl: env.OPENAI_BASE_URL,
+            api: "openai-completions",
+            apiKey: PLACEHOLDER_KEY,
+            models: [{ id: env.IRODA_MODEL }],
+          },
+        },
+      }),
+    );
+    // Pi's guidance for a small tool set: declare it to the model directly,
+    // as every other harness does, rather than behind codemode scripts.
+    writeFileSync(
+      join(agentDir, "mcp.json"),
+      JSON.stringify({
+        mcpServers: {
+          [SERVER]: { url: mcp.url, headers: mcp.headers ?? {}, exposure: "direct" },
+        },
+      }),
+    );
+    return run(
+      "pi",
+      [
+        "--print",
+        "--offline",
+        "--no-session",
+        "--no-builtin-tools",
+        "--no-skills",
+        "--no-prompt-templates",
+        "--no-context-files",
+        "--no-approve",
+        "--provider",
+        "inspect",
+        "--model",
+        env.IRODA_MODEL,
+      ],
+      {
+        env: { ...env, PI_CODING_AGENT_DIR: agentDir, PI_OFFLINE: "1" },
+        cwd: work,
+        input: prompt,
+      },
+    );
+  },
 };
+
+// The bridge's loopback port can open a moment after the agent starts. A CLI
+// that connects at once, such as Grok Build, would otherwise lose its MCP server.
+async function waitForPort(url, timeoutMs = 30_000) {
+  const { hostname, port } = new URL(url);
+  const host = hostname.replace(/^\[|\]$/g, "");
+  const deadline = Date.now() + timeoutMs;
+  for (;;) {
+    const open = await new Promise((resolve) => {
+      const socket = connect({ host, port: Number(port) || 80 }, () => {
+        socket.end();
+        resolve(true);
+      });
+      socket.on("error", () => resolve(false));
+    });
+    if (open) return;
+    if (Date.now() > deadline) fail(`${url} did not accept connections.`);
+    await new Promise((resolve) => setTimeout(resolve, 50));
+  }
+}
 
 async function main() {
   const name = requireEnv("IRODA_HARNESS");
@@ -343,6 +725,7 @@ async function main() {
   const mcp = JSON.parse(requireEnv("IRODA_MCP_CONFIG"));
   requireEnv("IRODA_MODEL");
   const prompt = readFileSync(0, "utf8");
+  await waitForPort(mcp.url);
   // A fresh home per attempt: no saved logins, sessions or memories carry over.
   const home = mkdtempSync(join(homedir(), "iroda-"));
   const work = join(home, "work");

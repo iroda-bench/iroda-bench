@@ -50,7 +50,7 @@ Each trial starts from a fresh copy of the same SQLite snapshot. The system unde
 | Mode | What it measures |
 | --- | --- |
 | Model benchmark (`model_benchmark`) | A language model's performance in a fixed Inspect AI tool-calling loop. |
-| Agent benchmark (`agent_benchmark`) | An agent's end-to-end performance with its own prompts and orchestration in a Docker container. Use the bundled reference agent, one of four bundled agent CLIs (Codex, Claude Code, Gemini CLI, OpenCode) or your own. |
+| Agent benchmark (`agent_benchmark`) | An agent's end-to-end performance with its own prompts and orchestration in a Docker container. Use the bundled reference agent, one of nine bundled agent CLIs (Codex, Claude Code, Gemini CLI, OpenCode, Qwen Code, Goose, Grok Build, DeepSeek Harness, pi) or your own. |
 
 Both modes share the same cases, business tools, and grading rules.
 
