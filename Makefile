@@ -37,7 +37,7 @@ help:
 	  '  eval-agent   Run the Docker agent' \
 	  '  Pass MODEL on the make command line. Optional variables are SAMPLE, BASE_URL, and LOG_DIR.' \
 	  '  eval-agent also takes HARNESS, COMMAND, and COMPOSE. Logs go to LOG_DIR/<model>/<harness>.' \
-	  '  Bundled harnesses: codex, claude-code, gemini-cli, opencode, qwen-code, goose, grok-build, dsh, pi. They need only HARNESS.' \
+	  '  Bundled harnesses: codex, claude-code, gemini-cli, opencode, qwen-code, goose, grok-build, dsh, pi, freehand. They need only HARNESS.' \
 	  '  Use INSPECT_ARGS for extra Inspect options and UV_RUN_ARGS for uv options.' \
 	  '  Example: make eval-model MODEL=ollama/qwen3:4b SAMPLE=office-date' \
 	  '' \

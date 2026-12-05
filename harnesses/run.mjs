@@ -6,6 +6,7 @@
 // removes the built-in tools that act outside the conversation (shell, files,
 // web, images, skills, subagents), turns off telemetry and update checks, and prints
 // the CLI's final answer on stdout. Everything else is the CLI's own design.
+// Freehand is the one exception: its only tool is a shell, so the shell stays.
 
 import { spawn } from "node:child_process";
 import { connect } from "node:net";
@@ -691,6 +692,41 @@ const harnesses = {
       ],
       {
         env: { ...env, PI_CODING_AGENT_DIR: agentDir, PI_OFFLINE: "1" },
+        cwd: work,
+        input: prompt,
+      },
+    );
+  },
+
+  // Freehand's design is one bash tool, and it reaches MCP servers from bash
+  // with `freehand mcp`. Its first message names the configured servers and
+  // those commands. The shell is the harness, so it stays: the container has
+  // no network, and the trial database and expected results are outside it.
+  async freehand({ prompt, mcp, home, work, env }) {
+    const freehandHome = join(home, ".freehand");
+    mkdirSync(freehandHome, { recursive: true });
+    writeFileSync(
+      join(freehandHome, "config.json"),
+      JSON.stringify({
+        mcp_servers: { [SERVER]: { url: mcp.url, headers: mcp.headers ?? {} } },
+      }),
+    );
+    return run(
+      "freehand",
+      [
+        "--provider",
+        "openai-chat",
+        "--api-base",
+        env.OPENAI_BASE_URL,
+        "--api-key-env",
+        "INSPECT_API_KEY",
+        "--model",
+        env.IRODA_MODEL,
+        "-p",
+        "-",
+      ],
+      {
+        env: { ...env, FREEHAND_HOME: freehandHome, INSPECT_API_KEY: PLACEHOLDER_KEY },
         cwd: work,
         input: prompt,
       },

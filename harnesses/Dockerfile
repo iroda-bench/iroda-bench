@@ -1,6 +1,7 @@
 # Bundled agent harnesses. Each harness is its own build target and image, so
 # upgrading one CLI never changes the image ID recorded for another.
 # Bump a version here, rebuild that target and rerun `pytest -m harness`.
+ARG PYTHON_IMAGE=python:3.12.10-slim-bookworm@sha256:fd95fa221297a88e1cf49c55ec1828edd7c5a428187e67b5d1805692d11588db
 ARG NODE_IMAGE=node:22.23.5-bookworm-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb
 
 FROM ${NODE_IMAGE} AS base
@@ -103,3 +104,31 @@ USER node
 ENV IRODA_HARNESS=goose
 LABEL org.opencontainers.image.title="iroda-harness-goose" \
       org.opencontainers.image.version="@aaif/goose-acp@${GOOSE_VERSION}"
+
+# Freehand is a Python CLI. It runs on the Python runtime of a pinned official
+# image of the same Debian release as NODE_IMAGE, with the OpenSSL and SQLite
+# libraries that runtime links to. Its packages are pinned in requirements.txt.
+FROM ${PYTHON_IMAGE} AS python
+
+FROM base AS freehand
+ARG PYTHON_IMAGE
+ARG FREEHAND_VERSION=0.1.2
+USER root
+COPY --from=python /usr/local/bin/python3.12 /usr/local/bin/python3.12
+COPY --from=python /usr/local/lib/libpython3.12.so.1.0 /usr/local/lib/
+COPY --from=python /usr/local/lib/python3.12 /usr/local/lib/python3.12
+COPY --from=python /usr/lib/x86_64-linux-gnu/libssl.so.3 /usr/lib/x86_64-linux-gnu/libcrypto.so.3 \
+     /usr/lib/x86_64-linux-gnu/libsqlite3.so.0 /usr/lib/x86_64-linux-gnu/
+COPY harnesses/freehand/requirements.txt /opt/iroda/freehand-requirements.txt
+RUN ldconfig \
+    && python3.12 -m venv --without-pip /opt/freehand \
+    && python3.12 -m pip --python /opt/freehand/bin/python install --no-cache-dir \
+       --disable-pip-version-check --only-binary=:all: \
+       --constraint /opt/iroda/freehand-requirements.txt "freehand-ai==${FREEHAND_VERSION}" \
+    && ln -s /opt/freehand/bin/freehand /usr/local/bin/freehand
+COPY harnesses/run.mjs /opt/iroda/run.mjs
+USER node
+ENV IRODA_HARNESS=freehand
+LABEL io.iroda.python-image="${PYTHON_IMAGE}" \
+      org.opencontainers.image.title="iroda-harness-freehand" \
+      org.opencontainers.image.version="freehand-ai==${FREEHAND_VERSION}"

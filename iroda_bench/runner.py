@@ -45,6 +45,7 @@ BUNDLED_HARNESSES = (
     "grok-build",
     "dsh",
     "pi",
+    "freehand",
 )
 BUNDLED_COMMAND = "iroda-agent"
 # The bridge translates these model APIs with an optional SDK on the host.

@@ -7,6 +7,7 @@ with `uv run --locked --extra providers pytest -m harness`.
 import asyncio
 import json
 import re
+import shlex
 import shutil
 import subprocess
 from tempfile import mkdtemp
@@ -75,7 +76,11 @@ INTERNAL_TOOLS = {
         "session_title",
     },
     "pi": set(),
+    "freehand": set(),
 }
+# Freehand's only tool is a shell. It reaches MCP servers from it with the
+# commands its first message names, so the model calls IRODA through bash.
+SHELL_TOOLS = {"freehand": {"bash"}}
 # Grok Build offers MCP tools only through these two meta-tools. The model finds a
 # tool with `search_tool`, then calls it with `use_tool` by its `<server>__<tool>` key.
 META_TOOLS = {"grok-build": {"search_tool", "use_tool"}}
@@ -180,6 +185,8 @@ def test_harness_roundtrip(tmp_path, monkeypatch, harness, case):
         requests.append(offered)
         results = [message for message in messages if message.role == "tool"]
         last = results[-1] if results else None
+        if harness in SHELL_TOOLS and tools:
+            return shell_step(messages, results)
         side_call = harness in META_TOOLS and not META_TOOLS[harness] <= set(offered)
         # A meta-tool harness first finds the tool, then calls it by catalog key.
         if tools and not side_call and harness in META_TOOLS and last is None:
@@ -208,6 +215,33 @@ def test_harness_roundtrip(tmp_path, monkeypatch, harness, case):
             choices=[ChatCompletionChoice(message=message, stop_reason="tool_calls")],
         )
 
+    def shell_step(messages, results):
+        # Freehand names the servers and its `mcp` commands in the first message.
+        first = next(message.text for message in messages if message.role == "user")
+        note = re.search(r"<mcp_servers>(.*?)</mcp_servers>", first, re.DOTALL)
+        assert note and "\n- iroda" in note.group(1)
+        mcp = re.search(r"`(.+?) tools <server>`", note.group(1)).group(1)
+        if not results:
+            command = f"{mcp} tools iroda"
+        elif len(results) == 1:
+            # The live tool list follows the case kind, as in every other harness.
+            listed = results[0].text
+            assert ("feladat_letrehozas" in listed) == (case.kind == "task_insert")
+            assert "irodai_kornyezet" in listed
+            arguments = shlex.quote(json.dumps(args, ensure_ascii=False))
+            command = f"{mcp} call iroda {tool_name} {arguments}"
+        else:
+            assert expected_in_result in results[-1].text
+            return ModelOutput.from_content("model", completion)
+        call = ToolCall(
+            id=f"call_{len(results)}", function="bash", arguments={"command": command}
+        )
+        message = ChatMessageAssistant(content="", tool_calls=[call])
+        return ModelOutput(
+            model="model",
+            choices=[ChatCompletionChoice(message=message, stop_reason="tool_calls")],
+        )
+
     log = eval(
         make_task(BUNDLED_COMMAND, harness),
         model=get_model("mockllm/model", custom_outputs=respond, memoize=False),
@@ -225,9 +259,10 @@ def test_harness_roundtrip(tmp_path, monkeypatch, harness, case):
     assert with_tools
     for offered in with_tools:
         extra = {full for full, short in offered.items() if short is None}
-        assert extra <= INTERNAL_TOOLS[harness] | META_TOOLS.get(harness, set())
-        if harness in META_TOOLS:
-            # The tool result checked in `respond` shows the call went through.
+        allowed = META_TOOLS.get(harness, set()) | SHELL_TOOLS.get(harness, set())
+        assert extra <= INTERNAL_TOOLS[harness] | allowed
+        if harness in META_TOOLS or harness in SHELL_TOOLS:
+            # The tool results checked in `respond` show the calls went through.
             continue
         visible = {short for short in offered.values() if short is not None}
         assert ("feladat_letrehozas" in visible) == (case.kind == "task_insert")
@@ -255,6 +290,8 @@ def test_bundled_harnesses_match_their_folders():
 def test_guides_list_the_pinned_versions(guide):
     dockerfile = (ROOT / "harnesses" / "Dockerfile").read_text()
     pinned = re.findall(r'npm install --global "(@?[\w./-]+)@\$\{(\w+)\}"', dockerfile)
+    # Python CLIs are pinned as `"package==${VERSION}"` in the install and the label.
+    pinned += sorted(set(re.findall(r'"([\w.-]+)==\$\{(\w+)\}"', dockerfile)))
     versions = dict(re.findall(r"^ARG (\w+_VERSION)=(\S+)$", dockerfile, re.MULTILINE))
     text = (ROOT / guide).read_text()
     assert len(pinned) == len(BUNDLED_HARNESSES)

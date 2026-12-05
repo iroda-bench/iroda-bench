@@ -8,3 +8,6 @@ environment/*
 !harnesses/
 harnesses/*
 !harnesses/run.mjs
+!harnesses/freehand/
+harnesses/freehand/*
+!harnesses/freehand/requirements.txt
