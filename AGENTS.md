@@ -10,7 +10,7 @@ These instructions apply to work in this repository. Executables being evaluated
 
 - Read the [IRODA design system](docs/design-system.en.md) before creating or changing project UI, documentation, reports or communications.
 - Read the [run guide](docs/benchmark.en.md) and the [measurement methodology](docs/methodology.en.md) before changing the harness.
-- `benchmark.py` registers the two Inspect tasks. `iroda_bench/runner.py` owns trial setup, execution and cleanup. `iroda_bench/scoring.py` owns dataset validation and deterministic grading.
+- `benchmark.py` registers the two Inspect tasks. `iroda_bench/runner.py` owns trial setup, execution and cleanup. `iroda_bench/scoring.py` owns dataset validation and deterministic grading. `iroda_bench/retry.py` re-runs the unscored trials of a log.
 - `mcp_server.py` registers tools. `iroda.py` owns business behavior and transactions. `schema.sql` and `scripts/build_seed.py` define the starting dataset.
 - `harnesses/` builds the bundled agent CLIs, one image target and Compose file each, with a shared wrapper in `run.mjs`.
 - `environment/` defines the reference external agent. `tests/` covers scoring, real MCP calls with a scripted model, and the automatable design-system rules.
@@ -47,7 +47,7 @@ Ezek az instrukciók a repóban végzett munkára vonatkoznak. A benchmarkban é
 
 - Felület, dokumentáció, jelentés vagy kommunikációs anyag készítése vagy módosítása előtt olvasd el az [IRODA arculati és stílusútmutatóját](docs/design-system.hu.md).
 - A futtató módosítása előtt olvasd el a [futtatási útmutatót](docs/benchmark.hu.md) és a [mérési módszertant](docs/methodology.hu.md).
-- A `benchmark.py` regisztrálja a két Inspect-feladatot. Az `iroda_bench/runner.py` kezeli a próbálkozás előkészítését, futtatását és takarítását. Az `iroda_bench/scoring.py` validálja a feladatokat és végzi a determinisztikus pontozást.
+- A `benchmark.py` regisztrálja a két Inspect-feladatot. Az `iroda_bench/runner.py` kezeli a próbálkozás előkészítését, futtatását és takarítását. Az `iroda_bench/scoring.py` validálja a feladatokat és végzi a determinisztikus pontozást. Az `iroda_bench/retry.py` újrafuttatja egy napló pontszám nélküli próbálkozásait.
 - A `mcp_server.py` regisztrálja az eszközöket. Az `iroda.py` kezeli az üzleti műveleteket és a tranzakciókat. A kiinduló adatbázist a `schema.sql` és a `scripts/build_seed.py` határozza meg.
 - A `harnesses/` építi a mellékelt agent-CLI-ket: mindegyiknek saját image-célja és Compose-fájlja van, a közös wrapper a `run.mjs`.
 - Az `environment/` tartalmazza a külső referencia-agentet és környezetét. A `tests/` ellenőrzi a pontozást, a valódi MCP-hívásokat programozott modellel és az automatizálható arculati szabályokat.

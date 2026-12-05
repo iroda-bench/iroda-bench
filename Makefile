@@ -11,7 +11,7 @@ INSPECT = $(UV_RUN) inspect
 quote = '$(subst ','"'"',$(1))'
 
 .PHONY: help setup tasks lint format format-check test test-docker test-all test-providers test-harness check \
-	docker-build eval-model eval-agent logs view log-header log-config require-log \
+	docker-build eval-model eval-agent eval-retry logs view log-header log-config require-log \
 	mcp seed-preview
 
 help:
@@ -40,6 +40,8 @@ help:
 	  '  Bundled harnesses: codex, claude-code, gemini-cli, opencode, qwen-code, goose, grok-build, dsh, pi, freehand. They need only HARNESS.' \
 	  '  Use INSPECT_ARGS for extra Inspect options and UV_RUN_ARGS for uv options.' \
 	  '  Example: make eval-model MODEL=ollama/qwen3:4b SAMPLE=office-date' \
+	  '  eval-retry   Re-run the trials of a log that errored or never ran (pass LOG=path/to/run.eval)' \
+	  '  Pass RETRY_ARGS=--time-limit to also re-run trials stopped by the time limit.' \
 	  '' \
 	  'Logs and data' \
 	  '  logs         List evaluation logs' \
@@ -118,6 +120,11 @@ eval-model eval-agent: eval-%:
 	  $(if $(SAMPLE),--sample-id $(call quote,$(SAMPLE))) \
 	  $(if $(BASE_URL),--model-base-url $(call quote,$(BASE_URL))) \
 	  $(INSPECT_ARGS)
+
+# Writes a new log next to LOG. Pass UV_RUN_ARGS='--extra providers' when the
+# original run needed it.
+eval-retry: require-log
+	$(UV_RUN) python -m iroda_bench.retry $(call quote,$(LOG)) $(RETRY_ARGS)
 
 logs:
 	$(INSPECT) log list --log-dir $(call quote,$(or $(LOG_DIR),logs))

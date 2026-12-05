@@ -107,6 +107,7 @@ Use `make eval-agent` for agent mode. Omit `SAMPLE` for a full run. Set `BASE_UR
 | `--max-samples 1` | Run one sample at a time when debugging provider rate limits or Docker resource use. |
 | `--turn-limit` and `--time-limit` | Override the 20 model turns and 120 seconds per sample. The external process has a separate 110-second timeout. |
 | `--display plain` | Use a compact display in CI or a terminal. |
+| `--retry-on-error 2` | Repeat a trial that ends in a run error up to two times during the run. Scored trials are not repeated. To continue a run that already ended, see [Retry trials that did not finish](#retry-trials-that-did-not-finish). |
 
 ## Inspect the results
 
@@ -119,6 +120,19 @@ uv run --locked inspect log dump --header-only logs/openai_gpt-4.1-mini/iroda-lo
 Logs are stored by model, then by harness: `logs/<model>/<harness>/`. The model folder is the Inspect model identifier with each character other than letters, digits, `.`, `_` and `-` replaced by `_`, so `openai/gpt-4.1-mini` becomes `openai_gpt-4.1-mini`. Model mode always uses the `iroda-loop` harness folder. Agent mode uses the harness name: `reference` for the reference agent, or the name of a bundled harness such as `codex`. The Makefile builds this path. With `inspect eval`, pass the same path with `--log-dir`.
 
 The default `.eval` logs contain run configuration, aggregate scores, sample transcripts, tool calls, timing and available usage information. The run metadata (`eval.metadata`) also records the mode, harness name, agent command, the benchmark commit and whether the checkout had uncommitted changes, the host platform with Python and SQLite versions, and the Docker and Compose versions in agent mode. In agent mode each trial's metadata holds the agent's exit status, its stderr and the image it ran: ID, name, tags, digests, labels and network mode. In Inspect View, open a sample and check the score explanation alongside the tool results and final response. Record run errors and limit events separately from incorrect outcomes. A successful log can contain incorrect answers. See [measurement and reporting](methodology.en.md) for comparisons and what to publish. [Inspect logs](https://inspect.aisi.org.uk/eval-logs.html)
+
+## Retry trials that did not finish
+
+A run can stop part way, or finish with run errors, when the provider fails, a request times out, or the agent process crashes or exceeds its timeout. With Inspect's default settings, the first run error stops the run, so later trials never start. Continue from the log and re-run only those trials:
+
+~~~sh
+make eval-retry LOG=logs/openai_gpt-4.1-mini/iroda-loop/your-run.eval
+uv run --locked python -m iroda_bench.retry logs/openai_gpt-4.1-mini/iroda-loop/your-run.eval --time-limit
+~~~
+
+The retry re-runs trials with a run error, trials the run never reached, and trials of a run whose process was killed. A trial that received a score is kept, whether correct or incorrect. A trial stopped by the time limit was scored as incorrect, because a slow model and a stalled provider look the same in the log. Add `--time-limit`, or `RETRY_ARGS=--time-limit` with make, to re-run those trials as well. Each re-run trial starts from a fresh database copy.
+
+The retry uses the model, harness, sample selection, epochs and limits recorded in the log, and writes a new log to the same folder. The original log is left unchanged. Report the new log, which holds every trial. Its `retry` metadata lists the re-run trials with the reason, the time-limit choice, and the commit and host that ran them. The retry stops if `data/seed.db` or the task file differs from the logged hashes. It also stops if the checkout is not the logged commit or either has uncommitted changes. Pass `--allow-source-change` only when the change cannot affect the trials, and record that in the report. Use `--retry-on-error 2` to repeat a trial that fails again in the same retry, and `--max-samples 1` for a rate-limited provider. Pass `UV_RUN_ARGS='--extra providers'` to make when the original run needed the optional SDKs. If the retry also ends early, retry the new log.
 
 ## Troubleshooting
 

@@ -107,6 +107,7 @@ Agentmódhoz használd a `make eval-agent` parancsot. A teljes futtatáshoz hagy
 | `--max-samples 1` | Soros futtatás szolgáltatói limit vagy Docker-erőforrások vizsgálatához. |
 | `--turn-limit` és `--time-limit` | A mintánkénti 20 modellforduló és 120 másodperc felülírása. A külső agentfolyamatnak külön 110 másodperces időkorlátja van. |
 | `--display plain` | Egyszerű megjelenítés CI-ben vagy terminálban. |
+| `--retry-on-error 2` | A futtatási hibával végződött próbálkozás legfeljebb kétszeri megismétlése a futtatás közben. A pontozott próbálkozások nem ismétlődnek. Már befejezett futtatás folytatásához lásd: [Befejezetlen próbálkozások újrafuttatása](#befejezetlen-próbálkozások-újrafuttatása). |
 
 ## Az eredmények megtekintése
 
@@ -119,6 +120,19 @@ uv run --locked inspect log dump --header-only logs/openai_gpt-4.1-mini/iroda-lo
 A naplók modell, azon belül harness szerint rendeződnek: `logs/<modell>/<harness>/`. A modell mappája az Inspect-modellazonosító, amelyben a betűkön, számjegyeken és a `.`, `_`, `-` jeleken kívül minden karakter `_` lesz, így az `openai/gpt-4.1-mini` mappája `openai_gpt-4.1-mini`. Modellmódban a harness mappája mindig `iroda-loop`. Agentmódban a harness neve adja: a referencia-agentnél `reference`, mellékelt harnessnél annak neve, például `codex`. A Makefile ezt az útvonalat állítja össze. Az `inspect eval` parancsnak ugyanezt az útvonalat add meg a `--log-dir` kapcsolóval.
 
 Az alapértelmezett `.eval` naplók tartalmazzák a futtatási konfigurációt, az összesített pontokat, a minták párbeszédét, az eszközhívásokat, az időadatokat és az elérhető használati adatokat. A futtatás metaadatai (`eval.metadata`) rögzítik a módot, a harness nevét, az agent parancsát, a benchmark commitját és azt, hogy volt-e nem commitolt változás, a gazdagép platformját a Python és az SQLite verziójával, agentmódban pedig a Docker és a Compose verzióját. Agentmódban minden próbálkozás metaadatai tartalmazzák az agent kilépési állapotát, az stderr kimenetét és a futtatott image adatait: azonosító, név, címkék, lenyomatok (digest), címkézett metaadatok (label) és hálózati mód. Az Inspect View-ban nyisd meg a mintát, majd a pontozás indoklása mellett nézd meg az eszközeredményeket és a végső választ. A futtatási hibákat és a limit elérését a helytelen eredményektől elkülönítve rögzítsd. A sikeresen befejezett futtatásban is lehetnek helytelen válaszok. Lásd a [mérési és közlési módszertant](methodology.hu.md). [Inspect naplók](https://inspect.aisi.org.uk/eval-logs.html)
+
+## Befejezetlen próbálkozások újrafuttatása
+
+A futtatás félbeszakadhat, vagy futtatási hibákkal érhet véget, ha a szolgáltató hibázik, egy kérés túllépi az időkorlátot, vagy az agentfolyamat összeomlik, illetve túllépi a saját időkorlátját. Az Inspect alapbeállításával az első futtatási hiba leállítja a futtatást, így a későbbi próbálkozások el sem indulnak. Folytasd a naplóból, és csak ezeket a próbálkozásokat futtasd újra:
+
+~~~sh
+make eval-retry LOG=logs/openai_gpt-4.1-mini/iroda-loop/your-run.eval
+uv run --locked python -m iroda_bench.retry logs/openai_gpt-4.1-mini/iroda-loop/your-run.eval --time-limit
+~~~
+
+Az újrafuttatás megismétli a futtatási hibával végződött próbálkozásokat, azokat, amelyekig a futtatás nem jutott el, és a leállított folyamat befejezetlen próbálkozásait. A pontszámot kapott próbálkozás megmarad, akár helyes, akár helytelen. Az időkorlát miatt leállt próbálkozást a pontozó helytelennek értékelte, mert a naplóban a lassú modell és az elakadt szolgáltató ugyanúgy látszik. Ezeket a `--time-limit` kapcsolóval, make esetén a `RETRY_ARGS=--time-limit` beállítással futtathatod újra. Minden újrafuttatott próbálkozás friss adatbázismásolatból indul.
+
+Az újrafuttatás a naplóban rögzített modellt, harnesst, mintaválasztást, ismétlésszámot és limiteket használja, és ugyanabba a mappába új naplót ír. Az eredeti napló változatlan marad. Az új naplót közöld, mert az tartalmazza az összes próbálkozást. A `retry` metaadat felsorolja az újrafuttatott próbálkozásokat az okukkal, az időkorlátra vonatkozó választást, valamint a futtató commitot és gazdagépet. Az újrafuttatás leáll, ha a `data/seed.db` vagy a feladatfájl eltér a naplóban rögzített lenyomattól. Akkor is leáll, ha a munkapéldány nem a naplóban rögzített commiton áll, vagy bármelyikben nem commitolt változás van. Az `--allow-source-change` kapcsolót csak akkor add meg, ha a változás nem érintheti a próbálkozásokat, és ezt jelöld az eredmények közlésekor. Az `--retry-on-error 2` ugyanabban az újrafuttatásban megismétli az ismét hibázó próbálkozást, korlátozott szolgáltatónál pedig használd a `--max-samples 1` kapcsolót. Ha az eredeti futtatáshoz kellettek az opcionális SDK-k, a make parancsnak add meg az `UV_RUN_ARGS='--extra providers'` beállítást. Ha az újrafuttatás is idő előtt véget ér, futtasd újra az új naplóból.
 
 ## Hibakeresés
 
