@@ -91,13 +91,18 @@ LABEL org.opencontainers.image.title="iroda-harness-qwen-code" \
       org.opencontainers.image.version="@qwen-code/qwen-code@${QWEN_CODE_VERSION}"
 
 FROM base AS grok-build
+ARG PYTHON_IMAGE
 ARG GROK_BUILD_VERSION=1.0.104
 USER root
 RUN npm install --global "@xai-official/grok@${GROK_BUILD_VERSION}" && npm cache clean --force
+# Grok Build builds its MCP client from the system CA store and starts without
+# its MCP servers when there is none, even for the loopback bridge.
+COPY --from=python /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/ca-certificates.crt
 COPY harnesses/run.mjs /opt/iroda/run.mjs
 USER node
 ENV IRODA_HARNESS=grok-build
-LABEL org.opencontainers.image.title="iroda-harness-grok-build" \
+LABEL io.iroda.python-image="${PYTHON_IMAGE}" \
+      org.opencontainers.image.title="iroda-harness-grok-build" \
       org.opencontainers.image.version="@xai-official/grok@${GROK_BUILD_VERSION}"
 
 FROM base AS goose

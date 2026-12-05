@@ -90,17 +90,6 @@ async def cleanup_database(state):
         shutil.rmtree(Path(database).parent)
 
 
-def mcp_config(bridge) -> str:
-    """The bridge's MCP endpoint, at the IPv4 loopback address the model proxy uses.
-
-    The bridge names it `localhost`, which can resolve to `::1` first where the
-    container has IPv6, and some agent clients do not fall back to 127.0.0.1.
-    """
-    config = bridge.mcp_server_configs[0]
-    url = config.url.replace("//localhost:", "//127.0.0.1:", 1)
-    return config.model_copy(update={"url": url}).model_dump_json(exclude_none=True)
-
-
 def plain_text(tool: Tool) -> Tool:
     """Return a bridged tool's text content as one string.
 
@@ -166,7 +155,9 @@ def run_agent(cases: dict[str, AnswerTask | InsertTask], command: str | None):
                     argv,
                     input=cases[state.sample_id].prompt,
                     env={
-                        "IRODA_MCP_CONFIG": mcp_config(bridge),
+                        "IRODA_MCP_CONFIG": bridge.mcp_server_configs[
+                            0
+                        ].model_dump_json(exclude_none=True),
                         "OPENAI_BASE_URL": f"http://127.0.0.1:{bridge.port}/v1",
                         "ANTHROPIC_BASE_URL": f"http://127.0.0.1:{bridge.port}",
                         "GOOGLE_GEMINI_BASE_URL": f"http://127.0.0.1:{bridge.port}/v1beta",

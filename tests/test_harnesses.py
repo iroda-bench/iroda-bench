@@ -34,7 +34,6 @@ from iroda_bench.runner import (
     default_command,
     harness_compose,
     make_task,
-    mcp_config,
     plain_text,
 )
 from iroda_bench.scoring import load_tasks
@@ -138,22 +137,6 @@ def test_bridge_sdk_is_required(monkeypatch, harness):
 @pytest.mark.skipif(shutil.which("node") is None, reason="Node.js is not installed")
 def test_wrapper_parses():
     subprocess.run(["node", "--check", str(ROOT / "harnesses" / "run.mjs")], check=True)
-
-
-def test_mcp_config_uses_the_ipv4_loopback():
-    from types import SimpleNamespace
-
-    from inspect_ai.tool import MCPServerConfigHTTP
-
-    config = MCPServerConfigHTTP(
-        name="iroda",
-        type="http",
-        url="http://localhost:13131/mcp/iroda",
-        headers={"a": "b"},
-    )
-    loaded = json.loads(mcp_config(SimpleNamespace(mcp_server_configs=[config])))
-    assert loaded["url"] == "http://127.0.0.1:13131/mcp/iroda"
-    assert loaded["headers"] == {"a": "b"}
 
 
 def test_plain_text_joins_text_parts():
