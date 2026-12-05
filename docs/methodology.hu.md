@@ -41,17 +41,14 @@ A pontozott próbálkozás `C` (helyes) vagy `I` (helytelen) eredményt ad. Az I
 
 ## Futás reprodukálása és közlése
 
-Őrizd meg a pontos parancsot és a futtatási naplót. A napló `eval.metadata` mezőjében a `seed_sha256` és a `tasks_sha256` bájtszinten azonosítja a bemeneti fájlokat. A projektverziót, a konténert és a szolgáltatói modellverziót külön rögzítsd.
+Őrizd meg a pontos parancsot és a futtatási naplót. A napló `eval.metadata` mezőjében a `seed_sha256` és a `tasks_sha256` bájtszinten azonosítja a bemeneti fájlokat. Ugyanitt szerepel a mód, a harness neve, az agent parancsa, a benchmark commitja a nem commitolt változások jelzésével, a gazdagép platformja a Python és az SQLite verziójával, agentmódban pedig a Docker és a Compose verziója. Agentmódban minden próbálkozás rögzíti az image azonosítóját, címkéit, lenyomatait (digest) és címkézett metaadatait (label), a kilépési állapotot és az stderr kimenetet. A szolgáltatói modellverziót és azt, hogy miből épült az image, a napló csak akkor azonosítja, ha az image metaadatai (label) megadják.
 
 ~~~sh
-git rev-parse HEAD
 uv --version
-uv run --locked python -c 'import platform, sqlite3; print(platform.platform(), platform.python_version(), sqlite3.sqlite_version)'
-docker version
-uv run --locked inspect log export-config logs/model/your-run.eval > run.yaml
+uv run --locked inspect log export-config logs/openai_gpt-4.1-mini/iroda-loop/your-run.eval > run.yaml
 ~~~
 
-A Git-parancsot klónozott repóban, a Docker-parancsot konténeres futásnál használd. A napló elérési útját cseréld ki az Inspect által kiírtra. Az exportált konfiguráció az `inspect eval --run-config run.yaml` paranccsal tölthető be. Ehhez az eredeti projektrevízióra, modellhozzáférésre és az agent image-ére vagy buildkörnyezetére is szükség van. Megosztás előtt ellenőrizd a naplókat és az exportot, hogy nem tartalmaznak-e hitelesítő adatokat vagy bizalmas információt. [Inspect futtatási konfiguráció és naplók](https://inspect.aisi.org.uk/eval-logs.html)
+Az uv verzióját magad rögzítsd. A napló elérési útját cseréld ki az Inspect által kiírtra. Az exportált konfiguráció az `inspect eval --run-config run.yaml` paranccsal tölthető be. Ehhez az eredeti projektrevízióra, modellhozzáférésre és az agent image-ére vagy buildkörnyezetére is szükség van. Megosztás előtt ellenőrizd a naplókat és az exportot, hogy nem tartalmaznak-e hitelesítő adatokat vagy bizalmas információt. [Inspect futtatási konfiguráció és naplók](https://inspect.aisi.org.uk/eval-logs.html)
 
 Közzétett összehasonlítás mellé add meg az alábbi adatokat.
 

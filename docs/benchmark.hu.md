@@ -50,9 +50,9 @@ Olyan modellt adj meg, amely a fiókodban elérhető. A példa egyetlen mintafel
 uv run --locked inspect eval benchmark.py@model_benchmark \
   --model openai/gpt-4.1-mini --sample-id office-date --display plain
 uv run --locked inspect eval benchmark.py@model_benchmark \
-  --model openai/gpt-4.1-mini --log-dir logs/model
+  --model openai/gpt-4.1-mini --log-dir logs/openai_gpt-4.1-mini/iroda-loop
 uv run --locked inspect eval benchmark.py@agent_benchmark \
-  --model openai/gpt-4.1-mini --log-dir logs/agent
+  --model openai/gpt-4.1-mini --log-dir logs/openai_gpt-4.1-mini/reference
 ~~~
 
 Az OpenRouter és a Hugging Face Inference Providers az alaptelepítés OpenAI-kliensét használja. Az előtag után a szolgáltató katalógusában szereplő modellazonosítót add meg, például `openrouter/qwen/qwen3-235b-a22b-2507` vagy `hf-inference-providers/openai/gpt-oss-120b`. A Hugging Face-nél a kiszolgáló szolgáltatót az azonosító végére írt `:<szolgáltató>` taggal rögzítheted. Eszközhívást támogató modellt válassz. Az eredmények közlésekor jelöld a ténylegesen kiszolgáló szolgáltatót, mert ugyanazt a modellazonosítót különböző háttérrendszerek is kiszolgálhatják. [Az Inspect modellszolgáltatói](https://inspect.aisi.org.uk/providers)
@@ -98,7 +98,7 @@ A Makefile ugyanezeket az Inspect-parancsokat futtatja. Ha az Ollama fut és a m
 make eval-model MODEL=ollama/qwen3:4b SAMPLE=office-date
 ~~~
 
-Agentmódhoz használd a `make eval-agent` parancsot. A teljes futtatáshoz hagyd el a `SAMPLE` változót. Egyedi végponthoz add meg a `BASE_URL` értékét, a naplómappa felülírásához a `LOG_DIR` értékét. További Inspect-kapcsolókat az `INSPECT_ARGS` változóval adhatsz meg, például `INSPECT_ARGS='--epochs 3 --display plain'`. Az opcionális szolgáltatói SDK-k betöltéséhez add meg az `UV_RUN_ARGS='--extra providers'` beállítást. A többi parancsot a `make help` listázza.
+Agentmódhoz használd a `make eval-agent` parancsot. A teljes futtatáshoz hagyd el a `SAMPLE` változót. Egyedi végponthoz add meg a `BASE_URL` értékét. A `LOG_DIR` a naplók gyökérmappáját állítja át a `logs` helyett. Saját agenthez a `HARNESS` változóban adj neki nevet, a parancsot és a Compose-fájlt pedig a `COMMAND` és a `COMPOSE` változóval add meg az [agentintegrációs útmutató](agent.hu.md) szerint. További Inspect-kapcsolókat az `INSPECT_ARGS` változóval adhatsz meg, például `INSPECT_ARGS='--epochs 3 --display plain'`. Az opcionális szolgáltatói SDK-k betöltéséhez add meg az `UV_RUN_ARGS='--extra providers'` beállítást. A többi parancsot a `make help` listázza.
 
 | Kapcsoló | Mire használható? |
 | --- | --- |
@@ -113,10 +113,12 @@ Agentmódhoz használd a `make eval-agent` parancsot. A teljes futtatáshoz hagy
 ~~~sh
 uv run --locked inspect view --log-dir logs --recursive
 # Cseréld az útvonalat az Inspect által kiírt naplófájléra.
-uv run --locked inspect log dump --header-only logs/model/your-run.eval
+uv run --locked inspect log dump --header-only logs/openai_gpt-4.1-mini/iroda-loop/your-run.eval
 ~~~
 
-Az alapértelmezett `.eval` naplók tartalmazzák a futtatási konfigurációt, az összesített pontokat, a minták párbeszédét, az eszközhívásokat, az időadatokat és az elérhető használati adatokat. Az Inspect View-ban nyisd meg a mintát, majd a pontozás indoklása mellett nézd meg az eszközeredményeket és a végső választ. A futtatási hibákat és a limit elérését a helytelen eredményektől elkülönítve rögzítsd. A sikeresen befejezett futtatásban is lehetnek helytelen válaszok. Lásd a [mérési és közlési módszertant](methodology.hu.md). [Inspect naplók](https://inspect.aisi.org.uk/eval-logs.html)
+A naplók modell, azon belül harness szerint rendeződnek: `logs/<modell>/<harness>/`. A modell mappája az Inspect-modellazonosító, amelyben a betűkön, számjegyeken és a `.`, `_`, `-` jeleken kívül minden karakter `_` lesz, így az `openai/gpt-4.1-mini` mappája `openai_gpt-4.1-mini`. Modellmódban a harness mappája mindig `iroda-loop`. Agentmódban a harness neve adja, a mellékelt agentnél `reference`. A Makefile ezt az útvonalat állítja össze. Az `inspect eval` parancsnak ugyanezt az útvonalat add meg a `--log-dir` kapcsolóval.
+
+Az alapértelmezett `.eval` naplók tartalmazzák a futtatási konfigurációt, az összesített pontokat, a minták párbeszédét, az eszközhívásokat, az időadatokat és az elérhető használati adatokat. A futtatás metaadatai (`eval.metadata`) rögzítik a módot, a harness nevét, az agent parancsát, a benchmark commitját és azt, hogy volt-e nem commitolt változás, a gazdagép platformját a Python és az SQLite verziójával, agentmódban pedig a Docker és a Compose verzióját. Agentmódban minden próbálkozás metaadatai tartalmazzák az agent kilépési állapotát, az stderr kimenetét és a futtatott image adatait: azonosító, név, címkék, lenyomatok (digest), címkézett metaadatok (label) és hálózati mód. Az Inspect View-ban nyisd meg a mintát, majd a pontozás indoklása mellett nézd meg az eszközeredményeket és a végső választ. A futtatási hibákat és a limit elérését a helytelen eredményektől elkülönítve rögzítsd. A sikeresen befejezett futtatásban is lehetnek helytelen válaszok. Lásd a [mérési és közlési módszertant](methodology.hu.md). [Inspect naplók](https://inspect.aisi.org.uk/eval-logs.html)
 
 ## Hibakeresés
 

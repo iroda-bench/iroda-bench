@@ -41,17 +41,14 @@ Scored trials produce `C` (correct) or `I` (incorrect). Inspect's accuracy metri
 
 ## Reproduce and report a run
 
-Save the exact command and the evaluation log. The log's `eval.metadata` contains `seed_sha256` and `tasks_sha256`. These identify the input files byte for byte. They do not identify your checkout, container, or provider revision.
+Save the exact command and the evaluation log. The log's `eval.metadata` contains `seed_sha256` and `tasks_sha256`, which identify the input files byte for byte. It also records the mode, harness name, agent command, benchmark commit with a flag for uncommitted changes, host platform with Python and SQLite versions, and, in agent mode, Docker and Compose versions. Each agent trial records the image ID, tags, digests and labels, the exit status and stderr. The log does not identify the provider's model revision or what an image was built from unless its labels say so.
 
 ~~~sh
-git rev-parse HEAD
 uv --version
-uv run --locked python -c 'import platform, sqlite3; print(platform.platform(), platform.python_version(), sqlite3.sqlite_version)'
-docker version
-uv run --locked inspect log export-config logs/model/your-run.eval > run.yaml
+uv run --locked inspect log export-config logs/openai_gpt-4.1-mini/iroda-loop/your-run.eval > run.yaml
 ~~~
 
-Use the Git command in a clone and the Docker command for container runs. Replace the log path with the one produced by Inspect. Inspect can load the exported configuration with `inspect eval --run-config run.yaml`. Use the original project revision, model access, and agent image or build context as well. Review logs and exported configurations for credentials or private data before sharing. [Inspect run configuration and logs](https://inspect.aisi.org.uk/eval-logs.html)
+Record the uv version yourself. Replace the log path with the one produced by Inspect. Inspect can load the exported configuration with `inspect eval --run-config run.yaml`. Use the original project revision, model access, and agent image or build context as well. Review logs and exported configurations for credentials or private data before sharing. [Inspect run configuration and logs](https://inspect.aisi.org.uk/eval-logs.html)
 
 Include the following with any published comparison.
 

@@ -33,6 +33,7 @@ help:
 	  '  eval-model   Run the fixed model loop' \
 	  '  eval-agent   Run the Docker agent' \
 	  '  Pass MODEL on the make command line. Optional variables are SAMPLE, BASE_URL, and LOG_DIR.' \
+	  '  eval-agent also takes HARNESS, COMMAND, and COMPOSE. Logs go to LOG_DIR/<model>/<harness>.' \
 	  '  Use INSPECT_ARGS for extra Inspect options and UV_RUN_ARGS for uv options.' \
 	  '  Example: make eval-model MODEL=ollama/qwen3:4b SAMPLE=office-date' \
 	  '' \
@@ -76,13 +77,35 @@ check: lint format-check test
 docker-build:
 	docker compose -f environment/compose.yaml build
 
+# Logs go to $(LOG_DIR)/<model>/<harness>/. The model folder is the Inspect
+# model identifier with every character outside A-Z a-z 0-9 . _ - replaced by _.
 eval-model eval-agent: eval-%:
 	@if [ '$(origin MODEL)' != 'command line' ] || [ -z $(call quote,$(strip $(MODEL))) ]; then \
 	  printf '%s\n' 'Pass MODEL=<Inspect model identifier> on the make command line.' >&2; \
 	  exit 2; \
 	fi
+	@if [ '$*' = model ] && [ -n $(call quote,$(HARNESS)$(COMMAND)$(COMPOSE)) ]; then \
+	  printf '%s\n' 'HARNESS, COMMAND and COMPOSE apply only to eval-agent.' >&2; \
+	  exit 2; \
+	fi
+	@if [ -n $(call quote,$(COMMAND)$(COMPOSE)) ] && [ -z $(call quote,$(HARNESS)) ]; then \
+	  printf '%s\n' 'Pass HARNESS=<name> to label a custom COMMAND or COMPOSE.' >&2; \
+	  exit 2; \
+	fi
+	@harness=$(call quote,$(if $(filter model,$*),iroda-loop,$(or $(HARNESS),reference))); \
+	case "$$harness" in \
+	  ''|[!A-Za-z0-9]*|*[!A-Za-z0-9._-]*) \
+	    printf '%s\n' 'HARNESS may use only letters, digits, ".", "_" and "-", and must start with a letter or digit.' >&2; \
+	    exit 2;; \
+	esac; \
+	model=$$(printf '%s' $(call quote,$(MODEL)) | tr -c 'A-Za-z0-9._-' '_'); \
+	log_dir=$(call quote,$(or $(LOG_DIR),logs))"/$$model/$$harness"; \
+	printf 'Logging to %s\n' "$$log_dir"; \
 	$(INSPECT) eval benchmark.py@$*_benchmark \
-	  --model $(call quote,$(MODEL)) --log-dir $(call quote,$(or $(LOG_DIR),logs/$*)) \
+	  --model $(call quote,$(MODEL)) --log-dir "$$log_dir" \
+	  $(if $(filter agent,$*),-T "harness=$$harness") \
+	  $(if $(COMMAND),-T $(call quote,command=$(COMMAND))) \
+	  $(if $(COMPOSE),--sandbox $(call quote,docker:$(abspath $(COMPOSE)))) \
 	  $(if $(SAMPLE),--sample-id $(call quote,$(SAMPLE))) \
 	  $(if $(BASE_URL),--model-base-url $(call quote,$(BASE_URL))) \
 	  $(INSPECT_ARGS)

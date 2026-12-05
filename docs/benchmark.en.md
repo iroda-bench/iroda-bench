@@ -50,9 +50,9 @@ Use a model available to your account. The following example runs one starter ca
 uv run --locked inspect eval benchmark.py@model_benchmark \
   --model openai/gpt-4.1-mini --sample-id office-date --display plain
 uv run --locked inspect eval benchmark.py@model_benchmark \
-  --model openai/gpt-4.1-mini --log-dir logs/model
+  --model openai/gpt-4.1-mini --log-dir logs/openai_gpt-4.1-mini/iroda-loop
 uv run --locked inspect eval benchmark.py@agent_benchmark \
-  --model openai/gpt-4.1-mini --log-dir logs/agent
+  --model openai/gpt-4.1-mini --log-dir logs/openai_gpt-4.1-mini/reference
 ~~~
 
 OpenRouter and Hugging Face Inference Providers use the OpenAI client from the base install. Use the model ID shown in the provider's catalog after the prefix, such as `openrouter/qwen/qwen3-235b-a22b-2507` or `hf-inference-providers/openai/gpt-oss-120b`. On Hugging Face, append `:<provider>` to the ID to pin a serving provider, and choose a model that supports tool calling. Record the routed provider when reporting results because the same model ID can be served by different backends. [Inspect model providers](https://inspect.aisi.org.uk/providers)
@@ -98,7 +98,7 @@ The Makefile wraps the same Inspect commands. For example, with Ollama ready:
 make eval-model MODEL=ollama/qwen3:4b SAMPLE=office-date
 ~~~
 
-Use `make eval-agent` for agent mode. Omit `SAMPLE` for a full run. Set `BASE_URL` for a custom endpoint and `LOG_DIR` to override the log directory. Pass extra Inspect flags with `INSPECT_ARGS`, such as `INSPECT_ARGS='--epochs 3 --display plain'`. To load optional provider SDKs, pass `UV_RUN_ARGS='--extra providers'`. Run `make help` for the remaining targets.
+Use `make eval-agent` for agent mode. Omit `SAMPLE` for a full run. Set `BASE_URL` for a custom endpoint and `LOG_DIR` to change the log root from `logs`. For your own agent, pass `HARNESS` with a name for it, and `COMMAND` or `COMPOSE` for the command and Compose file, as in the [agent integration guide](agent.en.md). Pass extra Inspect flags with `INSPECT_ARGS`, such as `INSPECT_ARGS='--epochs 3 --display plain'`. To load optional provider SDKs, pass `UV_RUN_ARGS='--extra providers'`. Run `make help` for the remaining targets.
 
 | Option | When to use it |
 | --- | --- |
@@ -113,10 +113,12 @@ Use `make eval-agent` for agent mode. Omit `SAMPLE` for a full run. Set `BASE_UR
 ~~~sh
 uv run --locked inspect view --log-dir logs --recursive
 # Replace this path with the file printed by Inspect.
-uv run --locked inspect log dump --header-only logs/model/your-run.eval
+uv run --locked inspect log dump --header-only logs/openai_gpt-4.1-mini/iroda-loop/your-run.eval
 ~~~
 
-The default `.eval` logs contain run configuration, aggregate scores, sample transcripts, tool calls, timing and available usage information. In Inspect View, open a sample and check the score explanation alongside the tool results and final response. Record run errors and limit events separately from incorrect outcomes. A successful log can contain incorrect answers. See [measurement and reporting](methodology.en.md) for comparisons and what to publish. [Inspect logs](https://inspect.aisi.org.uk/eval-logs.html)
+Logs are stored by model, then by harness: `logs/<model>/<harness>/`. The model folder is the Inspect model identifier with each character other than letters, digits, `.`, `_` and `-` replaced by `_`, so `openai/gpt-4.1-mini` becomes `openai_gpt-4.1-mini`. Model mode always uses the `iroda-loop` harness folder. Agent mode uses the harness name, `reference` for the bundled agent. The Makefile builds this path. With `inspect eval`, pass the same path with `--log-dir`.
+
+The default `.eval` logs contain run configuration, aggregate scores, sample transcripts, tool calls, timing and available usage information. The run metadata (`eval.metadata`) also records the mode, harness name, agent command, the benchmark commit and whether the checkout had uncommitted changes, the host platform with Python and SQLite versions, and the Docker and Compose versions in agent mode. In agent mode each trial's metadata holds the agent's exit status, its stderr and the image it ran: ID, name, tags, digests, labels and network mode. In Inspect View, open a sample and check the score explanation alongside the tool results and final response. Record run errors and limit events separately from incorrect outcomes. A successful log can contain incorrect answers. See [measurement and reporting](methodology.en.md) for comparisons and what to publish. [Inspect logs](https://inspect.aisi.org.uk/eval-logs.html)
 
 ## Troubleshooting
 
