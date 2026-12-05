@@ -14,7 +14,13 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-providers = ["anthropic", "google-genai"]
+providers = [
+    "anthropic",
+    "azure-ai-inference",
+    "google-genai",
+    "mistralai>=3.0.0",
+    "xai-sdk>=1.7.0",
+]
 
 [dependency-groups]
 dev = ["pytest", "ruff"]
@@ -29,4 +35,7 @@ include = ["benchmark.py", "iroda_bench/*.py", "environment/*.py", "tests/*.py"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
-markers = ["docker: requires a running Docker daemon"]
+markers = [
+    "docker: requires a running Docker daemon",
+    "providers: checks that hosted model providers resolve",
+]

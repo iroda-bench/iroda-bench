@@ -36,6 +36,13 @@ A tesztelendő modell Inspect-azonosítóját a `--model` kapcsolóval add meg. 
 | OpenAI | `openai/<modell>` | `OPENAI_API_KEY` | Az alaptelepítés része |
 | Anthropic | `anthropic/<modell>` | `ANTHROPIC_API_KEY` | Az `uv run` kapcsolóihoz add hozzá a `--extra providers` opciót |
 | Google Gemini | `google/<modell>` | `GOOGLE_API_KEY` | Az `uv run` kapcsolóihoz add hozzá a `--extra providers` opciót |
+| OpenRouter | `openrouter/<gyártó>/<modell>` | `OPENROUTER_API_KEY` | Az alaptelepítés része |
+| Hugging Face Inference Providers | `hf-inference-providers/<szervezet>/<modell>` | `HF_TOKEN` | Az alaptelepítés része |
+| Azure OpenAI | `openai/azure/<telepítés>` | `AZURE_OPENAI_API_KEY` és `AZURE_OPENAI_ENDPOINT` | Az alaptelepítés része |
+| Azure AI Foundry | `azureai/<modell>` | `AZUREAI_API_KEY` és `AZUREAI_BASE_URL` | Az `uv run` kapcsolóihoz add hozzá a `--extra providers` opciót |
+| Mistral | `mistral/<modell>` | `MISTRAL_API_KEY` | Az `uv run` kapcsolóihoz add hozzá a `--extra providers` opciót |
+| xAI | `grok/<modell>` | `XAI_API_KEY` | Az `uv run` kapcsolóihoz add hozzá a `--extra providers` opciót |
+| AWS Bedrock | `bedrock/<modellazonosító>` | AWS-hitelesítés és `AWS_REGION` | Az alaptelepítés része |
 
 Olyan modellt adj meg, amely a fiókodban elérhető. A példa egyetlen mintafeladattal kezd, majd a teljes feladatkészletet futtatja. A szolgáltatói modellhívások díjkötelesek lehetnek. [Inspect modellkonfiguráció](https://inspect.aisi.org.uk/models.html)
 
@@ -47,6 +54,10 @@ uv run --locked inspect eval benchmark.py@model_benchmark \
 uv run --locked inspect eval benchmark.py@agent_benchmark \
   --model openai/gpt-4.1-mini --log-dir logs/agent
 ~~~
+
+Az OpenRouter és a Hugging Face Inference Providers az alaptelepítés OpenAI-kliensét használja. Az előtag után a szolgáltató katalógusában szereplő modellazonosítót add meg, például `openrouter/qwen/qwen3-235b-a22b-2507` vagy `hf-inference-providers/openai/gpt-oss-120b`. A Hugging Face-nél a kiszolgáló szolgáltatót az azonosító végére írt `:<szolgáltató>` taggal rögzítheted. Eszközhívást támogató modellt válassz. Az eredmények közlésekor jelöld a ténylegesen kiszolgáló szolgáltatót, mert ugyanazt a modellazonosítót különböző háttérrendszerek is kiszolgálhatják. [Az Inspect modellszolgáltatói](https://inspect.aisi.org.uk/providers)
+
+Azure OpenAI esetén az `openai/azure/` után a telepítés (deployment) nevét add meg. Az Azure AI Foundry ugyanabból az erőforrásból más modellcsaládokat is kiszolgál. A Bedrock a szokásos AWS-hitelesítési láncot használja, így AWS-profillal vagy szerepkörrel is működik. Régiók közötti következtetési profilhoz annak azonosítóját add meg, például `bedrock/eu.amazon.nova-pro-v1:0`. A fiókodnak hozzá kell férnie a modellhez a kiválasztott régióban. [Az Inspect modellszolgáltatói](https://inspect.aisi.org.uk/providers)
 
 Az első két parancs az IRODA rögzített modellciklusát használja. A harmadik minden próbálkozásnál külön konténerben indítja a mellékelt referencia-agentet. Saját futtatható programhoz lásd az [agentintegrációs útmutatót](agent.hu.md).
 
@@ -115,6 +126,7 @@ Az alapértelmezett `.eval` naplók tartalmazzák a futtatási konfigurációt, 
 | A lockfájl ellenőrzése sikertelen | Ellenőrizd, hogy a `pyproject.toml` és az `uv.lock` ugyanabból a revízióból származik. Kiértékeléshez használd az `uv sync --locked` parancsot. |
 | Túl régi az SQLite | Olyan Python 3.12-t használj, amely SQLite 3.37-hez vagy újabbhoz kapcsolódik. A Python SQLite-verziója eltérhet a `sqlite3` parancsétól. |
 | Hiányzik az SDK vagy az API-kulcs | Ellenőrizd a szolgáltatói előtagot, a kulcsot és szükség esetén a `--extra providers` opciót. Szolgáltatói hibánál a státuszt és a hozzáférést ellenőrizd a további próbálkozások előtt. |
+| Az Azure vagy a Bedrock elutasítja a modellt | Azure OpenAI esetén a telepítés nevét és ugyanannak az erőforrásnak a végpontját add meg. Bedrocknál ellenőrizd az `AWS_REGION` értékét, az aktív AWS-profilt és a modellhozzáférést az adott régióban. |
 | Az eszközhívás sikertelen | Ellenőrizd az adott modell és végpont eszközhívási támogatását. Az API-kulcs nélküli tesztek elkülönítik a helyi hibát a szolgáltató viselkedésétől. |
 | A Docker nem érhető el, vagy a build hibázik | Ellenőrizd a `docker info`, a `docker compose version` és a `docker compose -f environment/compose.yaml build` kimenetét. A buildhez el kell érni az image-regisztereket és a csomagtárat. |
 | Az agent kilép, üres választ ad, vagy nem talál eszközt | Nézd meg a minta hibáját és a standard hibakimenetet. Ellenőrizd a parancsot, a bemeneti és kimeneti formátumot, az MCP URL-t és a fejléceket. [Agentintegráció](agent.hu.md) |

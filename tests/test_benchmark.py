@@ -85,3 +85,57 @@ def test_dataset_rejects_duplicate_ids(tmp_path):
     path.write_text(f"{first}\n{first}\n", encoding="utf-8")
     with pytest.raises(ValueError, match="unique IDs"):
         load_tasks(path)
+
+
+@pytest.mark.parametrize(
+    ("model", "env"),
+    [
+        ("openrouter/qwen/qwen3-235b-a22b-2507", {"OPENROUTER_API_KEY": "x"}),
+        ("hf-inference-providers/openai/gpt-oss-120b", {"HF_TOKEN": "x"}),
+        (
+            "openai/azure/gpt-4.1-mini",
+            {
+                "AZURE_OPENAI_API_KEY": "x",
+                "AZURE_OPENAI_ENDPOINT": "https://example.openai.azure.com",
+            },
+        ),
+        (
+            "bedrock/eu.amazon.nova-pro-v1:0",
+            {
+                "AWS_REGION": "eu-central-1",
+                "AWS_ACCESS_KEY_ID": "x",
+                "AWS_SECRET_ACCESS_KEY": "x",
+            },
+        ),
+    ],
+)
+@pytest.mark.providers
+def test_default_install_resolves_hosted_providers(monkeypatch, model, env):
+    # These providers must work without `--extra providers`. No request is sent.
+    for name, value in env.items():
+        monkeypatch.setenv(name, value)
+    assert get_model(model).name == model.split("/", 1)[1]
+
+
+@pytest.mark.parametrize(
+    ("model", "sdk", "env"),
+    [
+        (
+            "azureai/Mistral-Large-2411",
+            "azure.ai.inference",
+            {
+                "AZUREAI_API_KEY": "x",
+                "AZUREAI_BASE_URL": "https://example.services.ai.azure.com/models",
+            },
+        ),
+        ("mistral/mistral-large-latest", "mistralai", {"MISTRAL_API_KEY": "x"}),
+        ("grok/grok-4", "xai_sdk", {"XAI_API_KEY": "x"}),
+    ],
+)
+@pytest.mark.providers
+def test_providers_extra_resolves_hosted_providers(monkeypatch, model, sdk, env):
+    # Run with `uv run --locked --extra providers`. No request is sent.
+    pytest.importorskip(sdk)
+    for name, value in env.items():
+        monkeypatch.setenv(name, value)
+    assert get_model(model).name == model.split("/", 1)[1]
