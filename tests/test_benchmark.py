@@ -99,8 +99,17 @@ def test_dataset_rejects_duplicate_ids(tmp_path):
                 "AZURE_OPENAI_ENDPOINT": "https://example.openai.azure.com",
             },
         ),
+        (
+            "bedrock/eu.amazon.nova-pro-v1:0",
+            {
+                "AWS_REGION": "eu-central-1",
+                "AWS_ACCESS_KEY_ID": "x",
+                "AWS_SECRET_ACCESS_KEY": "x",
+            },
+        ),
     ],
 )
+@pytest.mark.providers
 def test_default_install_resolves_hosted_providers(monkeypatch, model, env):
     # These providers must work without `--extra providers`. No request is sent.
     for name, value in env.items():
@@ -121,17 +130,9 @@ def test_default_install_resolves_hosted_providers(monkeypatch, model, env):
         ),
         ("mistral/mistral-large-latest", "mistralai", {"MISTRAL_API_KEY": "x"}),
         ("grok/grok-4", "xai_sdk", {"XAI_API_KEY": "x"}),
-        (
-            "bedrock/eu.amazon.nova-pro-v1:0",
-            "aiobotocore",
-            {
-                "AWS_REGION": "eu-central-1",
-                "AWS_ACCESS_KEY_ID": "x",
-                "AWS_SECRET_ACCESS_KEY": "x",
-            },
-        ),
     ],
 )
+@pytest.mark.providers
 def test_providers_extra_resolves_hosted_providers(monkeypatch, model, sdk, env):
     # Run with `uv run --locked --extra providers`. No request is sent.
     pytest.importorskip(sdk)

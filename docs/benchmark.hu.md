@@ -42,7 +42,7 @@ A tesztelendő modell Inspect-azonosítóját a `--model` kapcsolóval add meg. 
 | Azure AI Foundry | `azureai/<modell>` | `AZUREAI_API_KEY` és `AZUREAI_BASE_URL` | Az `uv run` kapcsolóihoz add hozzá a `--extra providers` opciót |
 | Mistral | `mistral/<modell>` | `MISTRAL_API_KEY` | Az `uv run` kapcsolóihoz add hozzá a `--extra providers` opciót |
 | xAI | `grok/<modell>` | `XAI_API_KEY` | Az `uv run` kapcsolóihoz add hozzá a `--extra providers` opciót |
-| AWS Bedrock | `bedrock/<modellazonosító>` | AWS-hitelesítés és `AWS_REGION` | Az `uv run` kapcsolóihoz add hozzá a `--extra providers` opciót |
+| AWS Bedrock | `bedrock/<modellazonosító>` | AWS-hitelesítés és `AWS_REGION` | Az alaptelepítés része |
 
 Olyan modellt adj meg, amely a fiókodban elérhető. A példa egyetlen mintafeladattal kezd, majd a teljes feladatkészletet futtatja. A szolgáltatói modellhívások díjkötelesek lehetnek. [Inspect modellkonfiguráció](https://inspect.aisi.org.uk/models.html)
 
@@ -126,6 +126,7 @@ Az alapértelmezett `.eval` naplók tartalmazzák a futtatási konfigurációt, 
 | A lockfájl ellenőrzése sikertelen | Ellenőrizd, hogy a `pyproject.toml` és az `uv.lock` ugyanabból a revízióból származik. Kiértékeléshez használd az `uv sync --locked` parancsot. |
 | Túl régi az SQLite | Olyan Python 3.12-t használj, amely SQLite 3.37-hez vagy újabbhoz kapcsolódik. A Python SQLite-verziója eltérhet a `sqlite3` parancsétól. |
 | Hiányzik az SDK vagy az API-kulcs | Ellenőrizd a szolgáltatói előtagot, a kulcsot és szükség esetén a `--extra providers` opciót. Szolgáltatói hibánál a státuszt és a hozzáférést ellenőrizd a további próbálkozások előtt. |
+| Az Azure vagy a Bedrock elutasítja a modellt | Azure OpenAI esetén a telepítés nevét és ugyanannak az erőforrásnak a végpontját add meg. Bedrocknál ellenőrizd az `AWS_REGION` értékét, az aktív AWS-profilt és a modellhozzáférést az adott régióban. |
 | Az eszközhívás sikertelen | Ellenőrizd az adott modell és végpont eszközhívási támogatását. Az API-kulcs nélküli tesztek elkülönítik a helyi hibát a szolgáltató viselkedésétől. |
 | A Docker nem érhető el, vagy a build hibázik | Ellenőrizd a `docker info`, a `docker compose version` és a `docker compose -f environment/compose.yaml build` kimenetét. A buildhez el kell érni az image-regisztereket és a csomagtárat. |
 | Az agent kilép, üres választ ad, vagy nem talál eszközt | Nézd meg a minta hibáját és a standard hibakimenetet. Ellenőrizd a parancsot, a bemeneti és kimeneti formátumot, az MCP URL-t és a fejléceket. [Agentintegráció](agent.hu.md) |

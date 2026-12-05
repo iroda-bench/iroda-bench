@@ -15,7 +15,6 @@ dependencies = [
 
 [project.optional-dependencies]
 providers = [
-    "aiobotocore>=2.18.0",
     "anthropic",
     "azure-ai-inference",
     "google-genai",
@@ -36,4 +35,7 @@ include = ["benchmark.py", "iroda_bench/*.py", "environment/*.py", "tests/*.py"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
-markers = ["docker: requires a running Docker daemon"]
+markers = [
+    "docker: requires a running Docker daemon",
+    "providers: checks that hosted model providers resolve",
+]

@@ -19,6 +19,7 @@ These instructions apply to work in this repository. Executables being evaluated
 - Run commands from the project root. Install with `uv sync --locked`. Use `uv run --locked` for repository commands. Update the lockfile only when changing dependencies.
 - Keep the benchmark prompts and MCP identifiers in Hungarian. Keep both language versions of affected documentation in sync. Stable case IDs and unchanged tool contracts are important for comparing releases.
 - Use a temporary copy for any write test. Keep trial databases, expected results and provider credentials outside the agent container. Preserve the upstream license notices. Rebuild the seed to a separate path when checking the generator.
+- When adding a model provider or changing provider dependencies, update the provider table in both run guides and the provider tests in `tests/test_benchmark.py`.
 - The model and agent modes share cases and scoring. Validate both when changing shared setup, tool exposure, grading or the bridge. The public starter cases should never become hard-coded behavior in the reference agent.
 - Keep local secrets, logs and trial files out of commits. Describe the exact checks run and any verification gaps in the change summary.
 
@@ -28,9 +29,10 @@ uv run --locked ruff check
 uv run --locked ruff format --check
 uv run --locked pytest -m 'not docker'
 uv run --locked pytest -m docker
+uv run --locked --extra providers pytest -m providers
 ~~~
 
-The final command requires Docker. These checks use no provider credentials. See [Contributing](CONTRIBUTING.md) for adding cases or preparing a change.
+The Docker command requires Docker. The last command checks hosted provider resolution with the optional SDKs. These checks use no provider credentials. See [Contributing](CONTRIBUTING.md) for adding cases or preparing a change.
 
 ## Magyar
 
@@ -51,6 +53,7 @@ Ezek az instrukciók a repóban végzett munkára vonatkoznak. A benchmarkban é
 - A projekt gyökeréből futtasd a parancsokat. Telepítéshez használd az `uv sync --locked`, a projektparancsokhoz az `uv run --locked` előtagot. A lockfájlt függőségváltoztatáskor frissítsd.
 - A benchmarkpromptok és az MCP-azonosítók magyarul maradnak. Az érintett dokumentáció mindkét nyelvű változatát frissítsd. A stabil feladatazonosítók és a változatlan eszközszerződések szükségesek a kiadások összevetéséhez.
 - Írási teszthez ideiglenes másolatot használj. A futási adatbázis, az elvárt eredmények és a szolgáltatói kulcsok maradjanak az agentkonténeren kívül. Őrizd meg az upstream licencértesítéseket. A generátor ellenőrzésekor külön útvonalra építsd a seedet.
+- Új modellszolgáltató felvételekor vagy a szolgáltatói függőségek módosításakor frissítsd a szolgáltatói táblázatot mindkét futtatási útmutatóban, valamint a szolgáltatói teszteket a `tests/test_benchmark.py` fájlban.
 - A két futtatási mód feladatai és pontozása közös. A közös előkészítés, eszközök, pontozás vagy híd módosításakor ellenőrizd mindkét módot. A referencia-agentbe ne kódold bele a nyilvános mintafeladatok megoldását.
 - A helyi kulcsok, naplók és futási fájlok maradjanak ki a commitokból. A változtatás összefoglalójában add meg, milyen ellenőrzéseket futtattál, és mi maradt ellenőrizetlen.
 
@@ -60,6 +63,7 @@ uv run --locked ruff check
 uv run --locked ruff format --check
 uv run --locked pytest -m 'not docker'
 uv run --locked pytest -m docker
+uv run --locked --extra providers pytest -m providers
 ~~~
 
-Ezek a parancsok API-kulcs nélkül futnak. Az utolsó parancshoz Docker kell. Új esethez vagy módosításhoz lásd a [hozzájárulási útmutatót](CONTRIBUTING.md#magyar).
+Ezek a parancsok API-kulcs nélkül futnak. A `-m docker` parancshoz Docker kell. Az utolsó parancs az opcionális SDK-kkal ellenőrzi a hosztolt szolgáltatók betöltését. Új esethez vagy módosításhoz lásd a [hozzájárulási útmutatót](CONTRIBUTING.md#magyar).

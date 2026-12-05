@@ -42,7 +42,7 @@ Pass the Inspect identifier of the model you want to test with `--model`. Both b
 | Azure AI Foundry | `azureai/<model>` | `AZUREAI_API_KEY` and `AZUREAI_BASE_URL` | Add `--extra providers` to `uv run` |
 | Mistral | `mistral/<model>` | `MISTRAL_API_KEY` | Add `--extra providers` to `uv run` |
 | xAI | `grok/<model>` | `XAI_API_KEY` | Add `--extra providers` to `uv run` |
-| AWS Bedrock | `bedrock/<model-id>` | AWS credentials and `AWS_REGION` | Add `--extra providers` to `uv run` |
+| AWS Bedrock | `bedrock/<model-id>` | AWS credentials and `AWS_REGION` | Included |
 
 Use a model available to your account. The following example runs one starter case before evaluating the full dataset. A model-backed run can make billable requests under your provider's terms. [Inspect model configuration](https://inspect.aisi.org.uk/models.html)
 
@@ -126,6 +126,7 @@ The default `.eval` logs contain run configuration, aggregate scores, sample tra
 | The lock check fails | Check that `pyproject.toml` and `uv.lock` come from the same revision. Use `uv sync --locked` for evaluations. |
 | SQLite is too old | Use a Python 3.12 build linked to SQLite 3.37 or newer. The Python SQLite version matters independently of the `sqlite3` CLI. |
 | An SDK or API key is missing | Check the provider prefix, credential and `--extra providers` where applicable. For a provider error, inspect the status and account access before increasing retries. |
+| Azure or Bedrock rejects the model | For Azure OpenAI, use the deployment name and the endpoint of the same resource. For Bedrock, check `AWS_REGION`, the active AWS profile and model access in that region. |
 | Tool-calling requests fail | Check tool support for the exact model and endpoint. The key-free tests distinguish local harness problems from provider behavior. |
 | Docker is unreachable or the image fails to build | Check `docker info`, `docker compose version`, and `docker compose -f environment/compose.yaml build`. Build-time downloads require registry and package access. |
 | The external agent exits, returns no result, or cannot discover tools | Check the sample error and stderr. Verify the command, stdin/stdout protocol, MCP URL and headers in the [integration guide](agent.en.md). |
