@@ -50,7 +50,7 @@ Minden próbálkozás ugyanannak az SQLite-adatbázisnak egy friss másolatábó
 | Mód | Mit mér? |
 | --- | --- |
 | Modellbenchmark (`model_benchmark`) | A nyelvi modell teljesítményét az Inspect AI rögzített eszközhívási ciklusában. |
-| Agentbenchmark (`agent_benchmark`) | Az agent teljesítményét a teljes feladat során. Az agent saját promptokkal és vezérléssel fut egy Docker-konténerben. A mellékelt referencia-agent mellett saját agent is futtatható. |
+| Agentbenchmark (`agent_benchmark`) | Az agent teljesítményét a teljes feladat során. Az agent saját promptokkal és vezérléssel fut egy Docker-konténerben. Futtatható a mellékelt referencia-agent, a négy mellékelt agent-CLI egyike (Codex, Claude Code, Gemini CLI, OpenCode) vagy saját agent. |
 
 A két mód ugyanazokat a feladatokat, üzleti eszközöket és pontozási szabályokat használja.
 

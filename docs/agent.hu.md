@@ -30,6 +30,30 @@ make eval-agent MODEL=openai/gpt-4.1-mini SAMPLE=office-date HARNESS=my-agent \
 
 A futtató argumentumokra bontja a parancsot, és közvetlenül indítja el. Shellszkriptet vagy CLI-adaptert az image-be telepíts. Teljes példát a [referencia-agent](../environment/example_agent.py) ad.
 
+## Mellékelt harness futtatása
+
+Négy kész agent-CLI saját image nélkül is futtatható. Mindegyiknek saját image-e van, amely rögzített CLI-verzióval a [harness-Dockerfile-ból](../harnesses/Dockerfile) épül, és saját Compose-fájlja. A harness neve mindkettőt kiválasztja, a naplóútvonalat pedig a Makefile állítja össze.
+
+~~~sh
+make eval-agent MODEL=openai/gpt-4.1-mini SAMPLE=office-date HARNESS=codex
+uv run --locked inspect eval benchmark.py@agent_benchmark \
+  --model openai/gpt-4.1-mini --sample-id office-date \
+  -T harness=codex --log-dir logs/openai_gpt-4.1-mini/codex
+~~~
+
+| Harness | CLI | Modellfelület a hídon át | Telepítés a gazdagépen |
+| --- | --- | --- | --- |
+| `codex` | `@openai/codex` 0.174.0 | OpenAI Responses | Alaptelepítés |
+| `claude-code` | `@anthropic-ai/claude-code` 2.1.337 | Anthropic Messages | `--extra providers` |
+| `gemini-cli` | `@google/gemini-cli` 0.72.0 | Google Gemini | `--extra providers` |
+| `opencode` | `opencode-ai` 1.19.6 | OpenAI Chat Completions | Alaptelepítés |
+
+A `claude-code` és a `gemini-cli` harnesshez a hídnak szüksége van az Anthropic és a Google SDK-ra a gazdagépen. A Makefile ezekhez hozzáadja a `--extra providers` kapcsolót. A Claude Code zárt forráskódú szoftver, ezért az image-ét helyben építsd, és ne tedd közzé.
+
+A közös [wrapper](../harnesses/run.mjs) csak összeköti a CLI-t a benchmarkkal. A feladatpromptot változatlanul adja át, és nem ad hozzá instrukciót. A CLI-t a modellproxyhoz és az IRODA MCP-szerveréhez irányítja, minden próbálkozásnak új home könyvtárat ad, és kikapcsolja a telemetriát és a frissítésellenőrzést. Eltávolítja azokat a beépített eszközöket, amelyek a beszélgetésen kívül hatnak: shell, fájlok, web, képek, skillek és subagentek. Minden CLI megtartja a saját rendszerpromptját, vezérlését és a beszélgetésen belüli eszközeit, például a tervezést és a teendőlistát. A [harnesstesztek](../tests/test_harnesses.py) felsorolják, milyen további eszközöket kínálhatnak az egyes CLI-k, és hibát jeleznek, ha egy frissítés újat hoz.
+
+CLI frissítéséhez írd át a verziót a Dockerfile-ban, majd futtasd az `uv run --locked --extra providers pytest -m harness` parancsot. Az image metaadatai rögzítik a CLI verzióját és az alap-image-et, ezért a futtatásokat ezek alapján is vesd össze, ne csak a harness neve szerint. Registry-tükörhöz vagy más alap-image-hez állítsd be a `NODE_IMAGE` környezeti változót. A nem commitolt harnesseket a `harnesses/local/` könyvtárba tedd, amelyet a git figyelmen kívül hagy, és a `COMPOSE`, illetve `COMMAND` változóval futtasd.
+
 ## A futtatható program szerződése
 
 | Felület | Szerződés |
@@ -41,7 +65,7 @@ A futtató argumentumokra bontja a parancsot, és közvetlenül indítja el. She
 | `IRODA_MODEL` | A modell `inspect` aliasa. Ezt add meg a proxynak küldött kérésekben. A tényleges szolgáltatói modellt a gazdagép futtatója választja ki. |
 | `OPENAI_BASE_URL` | A helyi modellproxy alap URL-je, `/v1` végződéssel. |
 | `ANTHROPIC_BASE_URL` | A helyi Anthropic-kompatibilis proxy alap URL-je. |
-| `GOOGLE_GEMINI_BASE_URL` | A helyi Google-kompatibilis proxy alap URL-je, `/v1beta` végződéssel. |
+| `GOOGLE_GEMINI_BASE_URL` | A helyi Google-kompatibilis proxy alap URL-je, `/v1beta` végződéssel. Az API-verziót maguk hozzáadó SDK-khoz, például a Gemini SDK-hoz, hagyd el a `/v1beta` végződést. |
 
 Ha az SDK kulcsot kér a helyi proxyhoz, adj meg helyőrzőt. A szolgáltatói kulcsok a mellékelt konfigurációban a gazdagépen maradnak. A referencia-agent a Chat Completions felületet és az MCP Python-klienst használja. Más kliensnél használd a futtató által megadott végpontokat, és vedd figyelembe a híd korlátait. A saját bejelentkezést vagy közvetlen külső szolgáltatásokat igénylő CLI-hez adapter kellhet. [Inspect Agent Bridge](https://inspect.aisi.org.uk/agent-bridge.html)
 
@@ -50,6 +74,7 @@ Ha az SDK kulcsot kér a helyi proxyhoz, adj meg helyőrzőt. A szolgáltatói k
 - Olvasd el a feladatot, és az élő MCP-munkamenetben derítsd fel az eszközöket. Íróeszközök csak az írási esetekben jelennek meg. A magyar eszköz- és enumneveket pontosan add meg.
 - A szimulált dátumot az `irodai_kornyezet` adja meg. További hívásokhoz használd a visszaadott azonosítókat, lapozáshoz a `kovetkezo_eltolas` mezőt. Összegek vagy kapcsolatok ellenőrzéséhez olvasd be a részleteket.
 - Csak a kért műveletet végezd el. Elveszett válasz után írási újrapróbálás előtt olvasd vissza az állapotot. A megismételt létrehozás két rekordot hagyhat, és helytelen eredményt adhat.
+- Az eszközök eredménye szövegként érkezik, amely egyetlen JSON objektumot tartalmaz, ahogy modellmódban is.
 - A futás közbeni napló az stderr-re kerüljön. A kért végső választ az stdout-ra írd akkor is, ha a pontszámot az adatbázis állapota adja.
 
 A híd az agentprogram közvetlen MCP-hívásait is átengedi. A fordulólimit a modellkérésekre vonatkozik. Az eszközhívások a futási időt terhelik. A gazdagép pontozza az esetet az adatbázismásolat törlése előtt. A pontozó, az elvárt értékek és ez az útmutató a futási prompton kívül maradnak. További instrukciók vagy feladatspecifikus válaszok beillesztése megváltoztatja a mért konfigurációt. Eredményközléskor rögzítsd az egyedi promptokat és eszközöket.

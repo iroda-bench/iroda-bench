@@ -1,6 +1,7 @@
 """Run the same cases through a fixed loop or an isolated external agent."""
 
 import hashlib
+import importlib.util
 import shlex
 import shutil
 import sys
@@ -13,7 +14,7 @@ from inspect_ai.dataset import Sample
 from inspect_ai.model import ChatMessageSystem, ModelOutput
 from inspect_ai.scorer import CORRECT, INCORRECT, Score, accuracy, scorer
 from inspect_ai.solver import solver
-from inspect_ai.tool import mcp_server_stdio
+from inspect_ai.tool import ContentText, Tool, ToolDef, mcp_server_stdio
 from inspect_ai.util import sandbox
 
 from iroda import SEED
@@ -32,6 +33,33 @@ DATASET = ROOT / "iroda_bench" / "tasks.jsonl"
 SYSTEM_PROMPT = "Az IRODA eszközeivel oldd meg a feladatot. Magyarul válaszolj."
 # Keep the end of long stderr output. The sandbox already caps it at 10 MiB.
 STDERR_LIMIT = 1_000_000
+REFERENCE_COMMAND = "python /app/example_agent.py"
+# Ready-made agent CLIs in harnesses/, each with its own image and Compose file.
+BUNDLED_HARNESSES = ("codex", "claude-code", "gemini-cli", "opencode")
+BUNDLED_COMMAND = "iroda-agent"
+# The bridge translates these model APIs with an optional SDK on the host.
+BRIDGE_SDKS = {"claude-code": "anthropic", "gemini-cli": "google.genai"}
+
+
+def default_command(harness: str) -> str:
+    """The agent command for a harness name when none is given."""
+    return BUNDLED_COMMAND if harness in BUNDLED_HARNESSES else REFERENCE_COMMAND
+
+
+def harness_compose(harness: str) -> Path:
+    """The Compose file of a bundled harness, or the reference agent's."""
+    if harness in BUNDLED_HARNESSES:
+        return ROOT / "harnesses" / harness / "compose.yaml"
+    return ROOT / "environment" / "compose.yaml"
+
+
+def check_bridge_sdk(harness: str) -> None:
+    module = BRIDGE_SDKS.get(harness)
+    if module is not None and importlib.util.find_spec(module) is None:
+        raise ValueError(
+            f"The {harness} harness needs the {module.split('.')[0]} SDK on the "
+            "host for the model bridge. Run with `uv run --locked --extra providers`."
+        )
 
 
 @solver
@@ -49,6 +77,34 @@ async def cleanup_database(state):
     database = state.store.get("database")
     if database is not None:
         shutil.rmtree(Path(database).parent)
+
+
+def plain_text(tool: Tool) -> Tool:
+    """Return a bridged tool's text content as one string.
+
+    The bridge serializes a list of content parts as a JSON array, and its MCP
+    proxy then reports that array as `structuredContent`, which must be an
+    object. Strict MCP clients such as Gemini CLI reject the result, and the
+    others see the JSON-encoded content list instead of the tool's text. The
+    IRODA tools return one JSON object as text, as in model mode.
+    """
+    tool_def = ToolDef(tool)
+
+    async def execute(**arguments):
+        result = await tool_def.tool(**arguments)
+        if isinstance(result, list) and all(
+            isinstance(part, ContentText) for part in result
+        ):
+            return "\n".join(part.text for part in result)
+        return result
+
+    return ToolDef(
+        execute,
+        name=tool_def.name,
+        description=tool_def.description,
+        parameters=tool_def.parameters,
+        parallel=tool_def.parallel,
+    ).as_tool()
 
 
 @solver
@@ -77,7 +133,11 @@ def run_agent(cases: dict[str, AnswerTask | InsertTask], command: str | None):
             async with sandbox_agent_bridge(
                 agent_state,
                 bridged_tools=[
-                    BridgedToolsSpec(name="iroda", tools=tools, require_proposal=False)
+                    BridgedToolsSpec(
+                        name="iroda",
+                        tools=[plain_text(tool) for tool in tools],
+                        require_proposal=False,
+                    )
                 ],
             ) as bridge:
                 result = await sandbox().exec(
@@ -161,6 +221,7 @@ def make_task(command: str | None = None, harness: str | None = None) -> Task:
         harness = MODEL_HARNESS
     else:
         harness = check_harness("reference" if harness is None else harness)
+        check_bridge_sdk(harness)
     cases = {case.id: case for case in load_tasks(DATASET)}
     return Task(
         dataset=[
@@ -171,7 +232,7 @@ def make_task(command: str | None = None, harness: str | None = None) -> Task:
         solver=run_agent(cases, command),
         scorer=office_score(cases),
         cleanup=cleanup_database,
-        sandbox=("docker", str(ROOT / "environment" / "compose.yaml"))
+        sandbox=("docker", str(harness_compose(harness)))
         if command is not None
         else None,
         metadata=run_metadata(command, harness),

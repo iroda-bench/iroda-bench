@@ -98,7 +98,7 @@ The Makefile wraps the same Inspect commands. For example, with Ollama ready:
 make eval-model MODEL=ollama/qwen3:4b SAMPLE=office-date
 ~~~
 
-Use `make eval-agent` for agent mode. Omit `SAMPLE` for a full run. Set `BASE_URL` for a custom endpoint and `LOG_DIR` to change the log root from `logs`. For your own agent, pass `HARNESS` with a name for it, and `COMMAND` or `COMPOSE` for the command and Compose file, as in the [agent integration guide](agent.en.md). Pass extra Inspect flags with `INSPECT_ARGS`, such as `INSPECT_ARGS='--epochs 3 --display plain'`. To load optional provider SDKs, pass `UV_RUN_ARGS='--extra providers'`. Run `make help` for the remaining targets.
+Use `make eval-agent` for agent mode. Omit `SAMPLE` for a full run. Set `BASE_URL` for a custom endpoint and `LOG_DIR` to change the log root from `logs`. For a bundled harness, pass only `HARNESS=codex`, `claude-code`, `gemini-cli` or `opencode`, as in [Run a bundled harness](agent.en.md#run-a-bundled-harness). For your own agent, pass `HARNESS` with a name for it, and `COMMAND` or `COMPOSE` for the command and Compose file, as in the [agent integration guide](agent.en.md). Pass extra Inspect flags with `INSPECT_ARGS`, such as `INSPECT_ARGS='--epochs 3 --display plain'`. To load optional provider SDKs, pass `UV_RUN_ARGS='--extra providers'`. Run `make help` for the remaining targets.
 
 | Option | When to use it |
 | --- | --- |
@@ -116,7 +116,7 @@ uv run --locked inspect view --log-dir logs --recursive
 uv run --locked inspect log dump --header-only logs/openai_gpt-4.1-mini/iroda-loop/your-run.eval
 ~~~
 
-Logs are stored by model, then by harness: `logs/<model>/<harness>/`. The model folder is the Inspect model identifier with each character other than letters, digits, `.`, `_` and `-` replaced by `_`, so `openai/gpt-4.1-mini` becomes `openai_gpt-4.1-mini`. Model mode always uses the `iroda-loop` harness folder. Agent mode uses the harness name, `reference` for the bundled agent. The Makefile builds this path. With `inspect eval`, pass the same path with `--log-dir`.
+Logs are stored by model, then by harness: `logs/<model>/<harness>/`. The model folder is the Inspect model identifier with each character other than letters, digits, `.`, `_` and `-` replaced by `_`, so `openai/gpt-4.1-mini` becomes `openai_gpt-4.1-mini`. Model mode always uses the `iroda-loop` harness folder. Agent mode uses the harness name: `reference` for the reference agent, or the name of a bundled harness such as `codex`. The Makefile builds this path. With `inspect eval`, pass the same path with `--log-dir`.
 
 The default `.eval` logs contain run configuration, aggregate scores, sample transcripts, tool calls, timing and available usage information. The run metadata (`eval.metadata`) also records the mode, harness name, agent command, the benchmark commit and whether the checkout had uncommitted changes, the host platform with Python and SQLite versions, and the Docker and Compose versions in agent mode. In agent mode each trial's metadata holds the agent's exit status, its stderr and the image it ran: ID, name, tags, digests, labels and network mode. In Inspect View, open a sample and check the score explanation alongside the tool results and final response. Record run errors and limit events separately from incorrect outcomes. A successful log can contain incorrect answers. See [measurement and reporting](methodology.en.md) for comparisons and what to publish. [Inspect logs](https://inspect.aisi.org.uk/eval-logs.html)
 
@@ -130,7 +130,7 @@ The default `.eval` logs contain run configuration, aggregate scores, sample tra
 | An SDK or API key is missing | Check the provider prefix, credential and `--extra providers` where applicable. For a provider error, inspect the status and account access before increasing retries. |
 | Azure or Bedrock rejects the model | For Azure OpenAI, use the deployment name and the endpoint of the same resource. For Bedrock, check `AWS_REGION`, the active AWS profile and model access in that region. |
 | Tool-calling requests fail | Check tool support for the exact model and endpoint. The key-free tests distinguish local harness problems from provider behavior. |
-| Docker is unreachable or the image fails to build | Check `docker info`, `docker compose version`, and `docker compose -f environment/compose.yaml build`. Build-time downloads require registry and package access. |
+| Docker is unreachable or the image fails to build | Check `docker info`, `docker compose version`, and `docker compose -f environment/compose.yaml build`. For a bundled harness, run `make docker-build HARNESS=<name>`. Build-time downloads require registry and package access. |
 | The external agent exits, returns no result, or cannot discover tools | Check the sample error and stderr. Verify the command, stdin/stdout protocol, MCP URL and headers in the [integration guide](agent.en.md). |
 | Write tools are missing or a write is rejected | The answer case is read-only. For manual tests use a seed copy and `--irhato`. Inspect business validation errors before retrying writes. [MCP reference](mcp.en.md) |
 | The run finishes with a low score | Check JSON field names and types for read cases. For write cases check the persisted operation, exact fields and unintended side effects in the tool transcript. [Scoring rules](methodology.en.md) |

@@ -2,7 +2,7 @@
 
 from inspect_ai import task
 
-from iroda_bench.runner import make_task
+from iroda_bench.runner import default_command, make_task
 
 
 @task
@@ -12,12 +12,12 @@ def model_benchmark():
 
 
 @task
-def agent_benchmark(
-    command: str = "python /app/example_agent.py", harness: str = "reference"
-):
+def agent_benchmark(command: str | None = None, harness: str = "reference"):
     """Evaluate a complete agent command inside a Docker sandbox.
 
     `harness` labels the agent build and command in the log and names its log
-    folder. Give each distinct image or command its own name.
+    folder. Give each distinct image or command its own name. A bundled harness
+    name (codex, claude-code, gemini-cli, opencode) selects its image and
+    command from harnesses/. Otherwise the default is the reference agent.
     """
-    return make_task(command=command, harness=harness)
+    return make_task(command=command or default_command(harness), harness=harness)

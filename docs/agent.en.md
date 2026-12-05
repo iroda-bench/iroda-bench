@@ -30,6 +30,30 @@ make eval-agent MODEL=openai/gpt-4.1-mini SAMPLE=office-date HARNESS=my-agent \
 
 The runner splits the command into arguments and executes it without a shell. Install wrappers into the image if you need a shell script or a CLI-specific adapter. Review the [reference executable](../environment/example_agent.py) for a complete example.
 
+## Run a bundled harness
+
+Four ready-made agent CLIs run without an image of your own. Each has its own image, built from the [harness Dockerfile](../harnesses/Dockerfile) with the CLI version pinned, and its own Compose file. The harness name selects both, and the Makefile builds the log path.
+
+~~~sh
+make eval-agent MODEL=openai/gpt-4.1-mini SAMPLE=office-date HARNESS=codex
+uv run --locked inspect eval benchmark.py@agent_benchmark \
+  --model openai/gpt-4.1-mini --sample-id office-date \
+  -T harness=codex --log-dir logs/openai_gpt-4.1-mini/codex
+~~~
+
+| Harness | CLI | Model interface through the bridge | Host install |
+| --- | --- | --- | --- |
+| `codex` | `@openai/codex` 0.174.0 | OpenAI Responses | Base install |
+| `claude-code` | `@anthropic-ai/claude-code` 2.1.337 | Anthropic Messages | `--extra providers` |
+| `gemini-cli` | `@google/gemini-cli` 0.72.0 | Google Gemini | `--extra providers` |
+| `opencode` | `opencode-ai` 1.19.6 | OpenAI Chat Completions | Base install |
+
+The bridge needs the Anthropic and Google SDKs on the host for `claude-code` and `gemini-cli`. The Makefile adds `--extra providers` for them. Claude Code is proprietary software, so build its image locally and do not publish it.
+
+The shared [wrapper](../harnesses/run.mjs) only connects the CLI to the benchmark. It passes the case prompt unchanged and adds no instructions. It points the CLI at the model proxy and the IRODA MCP server, gives each trial a fresh home directory, and turns off telemetry and update checks. It removes the built-in tools that act outside the conversation: shell, files, web, images, skills and subagents. Each CLI keeps its own system prompt, loop and conversation-internal tools, such as plans and to-do lists. The [harness tests](../tests/test_harnesses.py) list the extra tools each CLI may offer and fail when an upgrade adds another.
+
+To upgrade a CLI, change its version in the Dockerfile and run `uv run --locked --extra providers pytest -m harness`. The image labels record the CLI version and the base image, so compare runs by these labels as well as by harness name. Set `NODE_IMAGE` in the environment to build from a registry mirror or another base image. Keep harnesses you do not commit in `harnesses/local/`, which git ignores, and run them with `COMPOSE` and `COMMAND`.
+
 ## Executable contract
 
 | Interface | Contract |
@@ -41,7 +65,7 @@ The runner splits the command into arguments and executes it without a shell. In
 | `IRODA_MODEL` | The model alias `inspect`. Use it in requests to the model proxy. The host runner selects the real provider model. |
 | `OPENAI_BASE_URL` | Local model proxy base URL, including `/v1`. |
 | `ANTHROPIC_BASE_URL` | Local Anthropic-compatible proxy base URL. |
-| `GOOGLE_GEMINI_BASE_URL` | Local Google-compatible proxy base URL, including `/v1beta`. |
+| `GOOGLE_GEMINI_BASE_URL` | Local Google-compatible proxy base URL, including `/v1beta`. Remove `/v1beta` for SDKs that add the API version themselves, such as the Gemini SDK. |
 
 Use a placeholder if your SDK requires a key for the loopback proxy. Provider credentials stay on the host in the bundled setup. The reference agent uses the Chat Completions interface and the MCP Python client. Other clients should honor the endpoints supplied by the runner and any limitations of the bridge. A CLI that requires its own login or direct external services may need an adapter. [Inspect Agent Bridge](https://inspect.aisi.org.uk/agent-bridge.html)
 
@@ -50,6 +74,7 @@ Use a placeholder if your SDK requires a key for the loopback proxy. Provider cr
 - Read the case prompt and discover the available tools from the live MCP session. The write tools only appear for write cases. Preserve the exact Hungarian tool and enum names.
 - Use `irodai_kornyezet` for the simulated date, returned IDs for subsequent calls, and `kovetkezo_eltolas` to traverse search pages. Check detailed records before relying on amounts or relationships.
 - Limit writes to the requested operation. If a response is lost, read the state before repeating a write. A repeated creation can leave two records and fail grading.
+- Tool results arrive as text holding one JSON object, as in model mode.
 - Keep progress logs on stderr. Use stdout for the requested final result even if the score is based on database state.
 
 The bridge allows direct programmatic MCP calls by the executable. The model-turn limit covers model requests. Tool requests still consume trial time. The host grades the trial before removing its database copy. The grader, expected values, and this guide are outside the runtime prompt. Injecting extra instructions or case-specific answers into an agent changes the configuration being evaluated. Record custom prompts and tools when publishing a result.

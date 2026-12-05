@@ -5,3 +5,6 @@
 environment/*
 !environment/Dockerfile
 !environment/example_agent.py
+!harnesses/
+harnesses/*
+!harnesses/run.mjs
