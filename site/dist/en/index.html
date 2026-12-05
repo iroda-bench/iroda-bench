@@ -22,6 +22,9 @@
   <meta property="og:image:alt" content="IRODA: an open-source Hungarian LLM and AI agent benchmark for enterprise tasks.">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="../mark.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&amp;family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&amp;display=swap">
   <link rel="stylesheet" href="../tokens.css">
   <link rel="stylesheet" href="../style.css">
   <script type="application/ld+json">
@@ -119,6 +122,10 @@
   <script src="../motion.js" defer></script>
 </head>
 <body>
+  <svg class="defs" width="0" height="0" aria-hidden="true" focusable="false"><defs>
+    <linearGradient id="spectrum" x1="0" x2="1" y1="0" y2="0"><stop offset="0" style="stop-color:var(--iroda-spectrum-1)"/><stop offset=".22" style="stop-color:var(--iroda-spectrum-2)"/><stop offset=".42" style="stop-color:var(--iroda-spectrum-3)"/><stop offset=".58" style="stop-color:var(--iroda-spectrum-4)"/><stop offset=".76" style="stop-color:var(--iroda-spectrum-5)"/><stop offset="1" style="stop-color:var(--iroda-spectrum-6)"/></linearGradient>
+    <filter id="rough" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="3.2"/></filter>
+  </defs></svg>
   <a class="skip" href="#main">Skip to content</a>
   <header class="masthead shell">
     <a class="brand" href="./"><img class="mark" src="../mark.svg" width="48" height="48" alt=""><span><strong>IRODA</strong><small>Hungarian enterprise benchmark for AI agents and LLMs</small></span></a>
@@ -137,16 +144,47 @@
   </header>
   <main id="main" class="shell">
     <section class="hero" aria-labelledby="hero-title">
-      <div class="intro">
-        <p class="eyebrow">OPEN BENCHMARK / PREVIEW</p>
-        <h1 id="hero-title">Which AI can you trust with Hungarian business work?</h1>
-        <p class="lead">IRODA (Intelligent Reasoning for Office Decisions and Actions) is an open-source Hungarian enterprise benchmark. It measures whether models and agents find the right business records, carry out the requested action accurately, and leave everything else unchanged.</p>
-        <div class="hero-actions">
-          <a class="button" href="#methodology">See how we measure<span aria-hidden="true">↓</span></a>
-          <a class="text-action" href="#start">Run it in your own environment</a>
-        </div>
+      <h1 id="hero-title">Which <em class="circled">AI<svg viewBox="0 0 200 100" preserveAspectRatio="none" aria-hidden="true"><ellipse cx="100" cy="50" rx="96" ry="44"/></svg></em> can you trust with Hungarian business work?</h1>
+      <p class="sub">IRODA · an open Hungarian benchmark for LLMs and AI agents</p>
+      <p class="lead">IRODA (Intelligent Reasoning for Office Decisions and Actions) is an open-source Hungarian enterprise benchmark. It measures whether models and agents find the right business records, carry out the requested action accurately, and leave everything else unchanged.</p>
+      <p class="by"><a href="https://www.linkedin.com/in/viktor-tisza/">Viktor Tisza</a><small>Open-source Hungarian enterprise benchmark &nbsp;·&nbsp; 0.1.0 preview &nbsp;·&nbsp; <time datetime="2026-11-12">November 2026</time></small></p>
+      <div class="resources" role="group" aria-label="Project resources">
+        <a class="resource" href="https://github.com/iroda-bench/iroda-bench"><span><svg class="mk" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 0-.8.4-1.3.7-1.6-2.6-.3-5.4-1.3-5.4-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.6 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.5.4.9 1.1.9 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .3"/></svg>Code</span><svg class="st" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><path d="M2 6 C 25 3, 55 8, 98 4"/></svg></a>
+        <a class="resource" href="./methodology/"><span><svg class="mk pen-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2.5h9.5l4.5 4.5v14.5H5z M14.5 2.5V7H19 M8 11h8 M8 14.5h8 M8 18h5"/></svg>Methodology</span><svg class="st" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><path d="M2 6 C 25 3, 55 8, 98 4"/></svg></a>
+        <a class="resource" href="#start"><span><svg class="mk pen-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 4.5h19v15h-19z M6 9.5l3 2.5-3 2.5 M11 15h6"/></svg>Run it</span><svg class="st" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><path d="M2 6 C 25 3, 55 8, 98 4"/></svg></a>
       </div>
-      <aside class="ledger" aria-labelledby="case-title">
+    </section>
+    <section id="trial" class="section trial" aria-labelledby="trial-title">
+      <h2 id="trial-title"><span class="hl">One trial, drawn</span></h2>
+      <div class="draw" aria-hidden="true">
+        <figure>
+          <svg viewBox="0 0 240 150"><g class="rg">
+            <ellipse class="pen" cx="62" cy="38" rx="38" ry="12"/><path class="pen" d="M24 38v62c0 7 17 12 38 12s38-5 38-12V38"/><path class="pen" d="M24 70c0 7 17 12 38 12s38-5 38-12"/>
+            <path class="pen red" d="M112 72c14-8 22 6 36-2M140 63l10 7-10 8"/>
+            <ellipse class="pen" cx="194" cy="52" rx="28" ry="9"/><path class="pen" d="M166 52v48c0 5 13 9 28 9s28-4 28-9V52"/>
+          </g><text class="lbl" x="62" y="137" text-anchor="middle">seed.db</text><text class="lbl red" x="194" y="137" text-anchor="middle">copy</text></svg>
+          <figcaption><span class="n">1</span> a fresh copy</figcaption>
+        </figure>
+        <figure>
+          <svg viewBox="0 0 240 150"><g class="rg">
+            <rect class="box" x="30" y="34" width="84" height="80" rx="16"/><path class="pen" d="M30 74H12M114 74h24"/>
+            <rect class="box" x="146" y="18" width="80" height="26" rx="5"/><rect class="box" x="146" y="61" width="80" height="26" rx="5"/><rect class="box" x="146" y="104" width="80" height="26" rx="5"/>
+            <path class="pen red" d="M138 74c4-24 2-38 8-43M138 74h8M138 74c4 24 2 38 8 43"/>
+            <path class="pen" d="M56 88q16 10 32 0"/>
+          </g><circle class="ink" cx="58" cy="66" r="4"/><circle class="ink" cx="86" cy="66" r="4"/><text class="lbl" x="72" y="137" text-anchor="middle">agent</text><text class="lbl g" x="186" y="37" text-anchor="middle">MCP</text><text class="lbl g" x="186" y="80" text-anchor="middle">tools</text><text class="lbl g" x="186" y="123" text-anchor="middle">…</text></svg>
+          <figcaption><span class="n">2</span> tool calls</figcaption>
+        </figure>
+        <figure>
+          <svg viewBox="0 0 240 150"><g class="rg">
+            <rect class="box" x="62" y="14" width="116" height="128" rx="8"/><path class="pen" d="M98 14v-6h44v6"/>
+            <path class="pen" d="M80 42l7 7 13-14M80 78l7 7 13-14"/><path class="pen red" d="M81 107l16 16M97 107l-16 16"/>
+            <path class="pen" d="M112 44h48M112 80h48M112 116h40"/>
+          </g></svg>
+          <figcaption><span class="n">3</span> the grader checks</figcaption>
+        </figure>
+      </div>
+      <p class="section-intro">Every trial starts from a fresh copy of the same database. The agent calls the business tools, then the grader checks the final state. Below, one such trial plays out twice.</p>
+        <aside class="ledger" aria-labelledby="case-title">
         <div class="ledger-head">
           <span>CASE FILE / 02</span>
           <code>quote-follow-up</code>
@@ -194,11 +232,11 @@
           </table>
           <p>The quote stays under discussion. If the agent changes the quote status as well, the grader marks the solution incorrect.</p>
         </details>
-      </aside>
+        </aside>
     </section>
     <section id="enterprise" class="section">
       <p class="eyebrow">FOR BUSINESSES / DECISIONS</p>
-      <h2>A good answer isn’t enough once AI can change records</h2>
+      <h2><span class="hl">A good answer isn’t enough once AI can change records</span></h2>
       <p class="section-intro">When an agent works in a business system, a wrongly recorded task or an unrequested change can do real damage. Results measured in English do not automatically carry over to Hungarian-language business work.</p>
       <p class="section-intro">To our knowledge, IRODA is the first open-source benchmark designed specifically to measure model and agent tool use on Hungarian-language business tasks in a simulated Hungarian enterprise.</p>
       <ul class="facts" aria-label="IRODA 0.1.0 at a glance">
@@ -216,7 +254,7 @@
     </section>
     <section id="methodology" class="section">
       <p class="eyebrow">METHOD / VERIFICATION</p>
-      <h2>Checkable grading, with no judge model</h2>
+      <h2><span class="hl">Checkable grading, with no judge model</span></h2>
       <p class="section-intro">A deterministic grader produces the result, so the same final state always receives the same score.</p>
       <dl class="method-rows">
         <div><dt>Same starting point</dt><dd>Each trial starts from a fresh copy of the same database with a Hungarian prompt. Business tools are available through the Model Context Protocol (MCP).</dd></div>
@@ -228,7 +266,7 @@
     </section>
     <section id="benchmark" class="section">
       <p class="eyebrow">BENCHMARK / MODES</p>
-      <h2>We measure the LLM and the full agent separately</h2>
+      <h2><span class="hl">We measure the LLM and the full agent separately</span></h2>
       <p class="section-intro">Both modes use the same tasks, business tools and grading rules. This shows whether a result comes from the model or from the agent’s orchestration.</p>
       <div class="modes">
         <article class="mode"><p class="eyebrow">01 / MODEL</p><h3>Model benchmark</h3><p>Language models run in a fixed loop. Each one receives the same prompt and the same tools.</p></article>
@@ -237,7 +275,7 @@
     </section>
     <section id="roadmap" class="section">
       <p class="eyebrow">PROJECT / ROADMAP</p>
-      <h2>From the first leaderboard to broader coverage</h2>
+      <h2><span class="hl">From the first leaderboard to broader coverage</span></h2>
       <p class="section-intro">The two public starter cases are ready to run and check the whole measurement pipeline. They are not yet enough to judge model quality, so the next milestones are the first leaderboard and a larger task set.</p>
       <ol class="roadmap">
         <li><span class="road-number" aria-hidden="true">01</span><div><span class="badge available">Available</span><h3>Benchmark foundation</h3><p>Two public starter cases, read and write tools, deterministic grading, and bilingual documentation.</p></div></li>
@@ -247,13 +285,13 @@
     </section>
     <section id="results" class="results">
       <p class="eyebrow">RESULTS / PUBLICATION</p>
-      <h2>No published results yet</h2>
+      <h2><span class="hl">No published results yet</span></h2>
       <p class="status-line"><span>Status: 0.1.0 preview, 2 public starter cases</span><span>Updated: <time datetime="2026-11-12">12 November 2026</time></span></p>
       <p>The first leaderboard will appear here. Every comparison will include run settings, the task set version and per-task outcomes. We’ll report run errors and incomplete trials separately.</p>
     </section>
     <section id="sponsorship" class="section">
       <p class="eyebrow">IRODA / SPONSORSHIP</p>
-      <h2>Support open AI measurement for Hungarian businesses</h2>
+      <h2><span class="hl">Support open AI measurement for Hungarian businesses</span></h2>
       <p class="section-intro">Each additional model, agent and repeat run has a cost, and detailed per-task results take many runs. Sponsorship decides how many systems we can measure, and how thoroughly.</p>
       <p class="section-intro">We welcome companies and public-sector organizations that would support this work or suggest a business process worth measuring.</p>
       <a class="button" href="mailto:vtisza@gmail.com?subject=IRODA%20sponsorship">Email us about sponsorship</a>
@@ -261,7 +299,7 @@
     </section>
     <section id="start" class="section">
       <p class="eyebrow">FOR DEVELOPERS / QUICK START</p>
-      <h2>Run it in your own environment</h2>
+      <h2><span class="hl">Run it in your own environment</span></h2>
       <p class="section-intro">You need Make, uv, and Python 3.12 with SQLite 3.37 or newer. These commands list both benchmark modes and run the local checks without a provider API key or Docker.</p>
       <pre class="commands"><code>git clone https://github.com/iroda-bench/iroda-bench.git
 cd iroda-bench
@@ -275,7 +313,7 @@ make check</code></pre>
     </section>
     <section id="about" class="section">
       <p class="eyebrow">IRODA / CONTRIBUTING</p>
-      <h2>Who is building IRODA?</h2>
+      <h2><span class="hl">Who is building IRODA?</span></h2>
       <p class="section-intro">IRODA was started by <a href="https://www.linkedin.com/in/viktor-tisza/">Viktor Tisza</a>, who has been developing machine learning and AI systems for nearly 20 years.</p>
       <p class="section-intro">New contributors are welcome. If you’d like to propose a Hungarian business task, improve grading, or evaluate models and agents, <a href="mailto:vtisza@gmail.com">email Viktor</a>.</p>
       <details class="citation">

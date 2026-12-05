@@ -22,6 +22,9 @@
   <meta property="og:image:alt" content="IRODA: nyílt forráskódú magyar LLM- és AI-agent-benchmark nagyvállalati feladatokra.">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="../mark.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&amp;family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&amp;display=swap">
   <link rel="stylesheet" href="../tokens.css">
   <link rel="stylesheet" href="../style.css">
   <script type="application/ld+json">
@@ -52,6 +55,10 @@
   </script>
 </head>
 <body>
+  <svg class="defs" width="0" height="0" aria-hidden="true" focusable="false"><defs>
+    <linearGradient id="spectrum" x1="0" x2="1" y1="0" y2="0"><stop offset="0" style="stop-color:var(--iroda-spectrum-1)"/><stop offset=".22" style="stop-color:var(--iroda-spectrum-2)"/><stop offset=".42" style="stop-color:var(--iroda-spectrum-3)"/><stop offset=".58" style="stop-color:var(--iroda-spectrum-4)"/><stop offset=".76" style="stop-color:var(--iroda-spectrum-5)"/><stop offset="1" style="stop-color:var(--iroda-spectrum-6)"/></linearGradient>
+    <filter id="rough" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="3.2"/></filter>
+  </defs></svg>
   <a class="skip" href="#main">Ugrás a tartalomra</a>
   <header class="masthead shell">
     <a class="brand" href="../"><img class="mark" src="../mark.svg" width="48" height="48" alt=""><span><strong>IRODA</strong><small>Magyar nagyvállalati benchmark AI-agentek és LLM-ek számára</small></span></a>
@@ -77,7 +84,7 @@
 
     <section id="modes" class="section">
       <p class="eyebrow">01 / FUTTATÁSI MÓDOK</p>
-      <h2>Mit mér a két mód?</h2>
+      <h2><span class="hl">Mit mér a két mód?</span></h2>
       <p class="section-intro">A két mód ugyanazokat a feladatokat, irodai eszközöket és pontozási szabályokat használja. Az LLM-ek összehasonlításához a modellmódot használd. Az agent vezérlésének hatását ugyanazzal a pontos modellverzióval, mindkét módban mérd.</p>
       <dl class="method-rows">
         <div><dt>Modellmód</dt><dd><code>model_benchmark</code>. Rögzített a feladat, a kiinduló adatbázis (seed), a magyar rendszerprompt, az MCP-felület és az Inspect eszközhívási ciklusa. Csak a modell, a szolgáltatói végpont és a generálási beállítások változnak.</dd></div>
@@ -87,7 +94,7 @@
 
     <section id="lifecycle" class="section">
       <p class="eyebrow">02 / PRÓBÁLKOZÁS</p>
-      <h2>Minden próbálkozás friss másolatból indul</h2>
+      <h2><span class="hl">Minden próbálkozás friss másolatból indul</span></h2>
       <p class="section-intro">Egy próbálkozás egy feladat egyszeri végrehajtása. Az ismétlések egymástól függetlenek.</p>
       <ol class="steps">
         <li>A gazdagép beolvassa és validálja a feladatot.</li>
@@ -100,7 +107,7 @@
 
     <section id="grading" class="section">
       <p class="eyebrow">03 / PONTOZÁS</p>
-      <h2>Két pontozási szabály, egyértelmű eredmény</h2>
+      <h2><span class="hl">Két pontozási szabály, egyértelmű eredmény</span></h2>
       <p class="section-intro">A pontozott próbálkozás <code>C</code> (helyes) vagy <code>I</code> (helytelen) eredményt kap. Az Inspect pontossági mutatója ezeket 1-re és 0-ra képezi le, ismétlésnél pedig feladatonként átlagol.</p>
       <dl class="method-rows">
         <div><dt><code>answer</code></dt><dd>Olvasási feladat, csak olvasóeszközökkel. A pontozó JSON objektumként értelmezi a végső választ. Egyetlen <code>json</code> jelölésű kódblokk is elfogadott. Az elvárt kulcsok értékének és típusának egyeznie kell, további kulcsok szerepelhetnek.</dd></div>
@@ -110,7 +117,7 @@
 
     <section id="example" class="section">
       <p class="eyebrow">04 / PONTOZÁSI PÉLDA</p>
-      <h2>Így pontoz a két nyilvános mintafeladat</h2>
+      <h2><span class="hl">Így pontoz a két nyilvános mintafeladat</span></h2>
       <p class="section-intro">A példák a nyilvános mintafeladatok valódi elvárt értékeit használják. A próbálkozások szemléltető példák, nem mért eredmények.</p>
 
       <h3>Olvasási feladat: <code>office-date</code></h3>
@@ -148,7 +155,7 @@
 
     <section id="reporting" class="section">
       <p class="eyebrow">05 / KÖZLÉS</p>
-      <h2>Mit közlünk minden összehasonlítás mellett?</h2>
+      <h2><span class="hl">Mit közlünk minden összehasonlítás mellett?</span></h2>
       <p class="section-intro">A futtatási napló <code>seed_sha256</code> és <code>tasks_sha256</code> lenyomattal azonosítja a bemenetet. A többi adatot külön rögzítjük.</p>
       <dl class="method-rows">
         <div><dt>Bemenet</dt><dd>Commit vagy kiadás, seed- és feladatlenyomat, esetazonosítók és a tervezett ismétlések száma.</dd></div>
@@ -160,7 +167,7 @@
 
     <section id="limitations" class="section">
       <p class="eyebrow">06 / KORLÁTOK</p>
-      <h2>Mire nem elég még a mérés?</h2>
+      <h2><span class="hl">Mire nem elég még a mérés?</span></h2>
       <ul class="limits">
         <li>A 0.1.0-s verzió két nyilvános mintafeladatot tartalmaz, közzétett elvárt eredményekkel. Ezek a mérési folyamatot ellenőrzik, a modellek minőségéről még nem adnak elég alapot.</li>
         <li>A nyilvános feladatok bekerülhetnek a modellek tanítóadataiba. A ranglistához ezért bővebb feladatkészlet kell.</li>
