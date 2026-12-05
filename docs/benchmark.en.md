@@ -38,6 +38,11 @@ Pass the Inspect identifier of the model you want to test with `--model`. Both b
 | Google Gemini | `google/<model>` | `GOOGLE_API_KEY` | Add `--extra providers` to `uv run` |
 | OpenRouter | `openrouter/<vendor>/<model>` | `OPENROUTER_API_KEY` | Included |
 | Hugging Face Inference Providers | `hf-inference-providers/<organization>/<model>` | `HF_TOKEN` | Included |
+| Azure OpenAI | `openai/azure/<deployment>` | `AZURE_OPENAI_API_KEY` and `AZURE_OPENAI_ENDPOINT` | Included |
+| Azure AI Foundry | `azureai/<model>` | `AZUREAI_API_KEY` and `AZUREAI_BASE_URL` | Add `--extra providers` to `uv run` |
+| Mistral | `mistral/<model>` | `MISTRAL_API_KEY` | Add `--extra providers` to `uv run` |
+| xAI | `grok/<model>` | `XAI_API_KEY` | Add `--extra providers` to `uv run` |
+| AWS Bedrock | `bedrock/<model-id>` | AWS credentials and `AWS_REGION` | Add `--extra providers` to `uv run` |
 
 Use a model available to your account. The following example runs one starter case before evaluating the full dataset. A model-backed run can make billable requests under your provider's terms. [Inspect model configuration](https://inspect.aisi.org.uk/models.html)
 
@@ -50,7 +55,9 @@ uv run --locked inspect eval benchmark.py@agent_benchmark \
   --model openai/gpt-4.1-mini --log-dir logs/agent
 ~~~
 
-OpenRouter and Hugging Face Inference Providers use the OpenAI client from the base install. Use the model ID shown in the provider's catalog after the prefix, such as `openrouter/qwen/qwen3-235b-a22b-2507` or `hf-inference-providers/openai/gpt-oss-120b`. On Hugging Face, append `:<provider>` to the ID to pin a serving provider, and choose a model that supports tool calling. Record the routed provider when reporting results because the same model ID can be served by different backends. [OpenRouter in Inspect](https://inspect.aisi.org.uk/providers#openrouter) · [Hugging Face Inference Providers in Inspect](https://inspect.aisi.org.uk/providers#hugging-face-inference-providers)
+OpenRouter and Hugging Face Inference Providers use the OpenAI client from the base install. Use the model ID shown in the provider's catalog after the prefix, such as `openrouter/qwen/qwen3-235b-a22b-2507` or `hf-inference-providers/openai/gpt-oss-120b`. On Hugging Face, append `:<provider>` to the ID to pin a serving provider, and choose a model that supports tool calling. Record the routed provider when reporting results because the same model ID can be served by different backends. [Inspect model providers](https://inspect.aisi.org.uk/providers)
+
+For Azure OpenAI, use your deployment name after `openai/azure/`. Azure AI Foundry serves other model families from the same resource. Bedrock reads the standard AWS credential chain, so an AWS profile or role also works. For a cross-region inference profile, use its ID, such as `bedrock/eu.amazon.nova-pro-v1:0`. Your account must have access to the model in the selected region. [Inspect model providers](https://inspect.aisi.org.uk/providers)
 
 The first two commands use the fixed IRODA model loop. The third runs the bundled reference executable in a separate container for each trial. See the [agent integration guide](agent.en.md) to substitute your own executable.
 

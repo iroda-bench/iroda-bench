@@ -88,13 +88,53 @@ def test_dataset_rejects_duplicate_ids(tmp_path):
 
 
 @pytest.mark.parametrize(
-    ("model", "api_key"),
+    ("model", "env"),
     [
-        ("openrouter/qwen/qwen3-235b-a22b-2507", "OPENROUTER_API_KEY"),
-        ("hf-inference-providers/openai/gpt-oss-120b", "HF_TOKEN"),
+        ("openrouter/qwen/qwen3-235b-a22b-2507", {"OPENROUTER_API_KEY": "x"}),
+        ("hf-inference-providers/openai/gpt-oss-120b", {"HF_TOKEN": "x"}),
+        (
+            "openai/azure/gpt-4.1-mini",
+            {
+                "AZURE_OPENAI_API_KEY": "x",
+                "AZURE_OPENAI_ENDPOINT": "https://example.openai.azure.com",
+            },
+        ),
     ],
 )
-def test_default_install_resolves_hosted_providers(monkeypatch, model, api_key):
+def test_default_install_resolves_hosted_providers(monkeypatch, model, env):
     # These providers must work without `--extra providers`. No request is sent.
-    monkeypatch.setenv(api_key, "placeholder")
+    for name, value in env.items():
+        monkeypatch.setenv(name, value)
+    assert get_model(model).name == model.split("/", 1)[1]
+
+
+@pytest.mark.parametrize(
+    ("model", "sdk", "env"),
+    [
+        (
+            "azureai/Mistral-Large-2411",
+            "azure.ai.inference",
+            {
+                "AZUREAI_API_KEY": "x",
+                "AZUREAI_BASE_URL": "https://example.services.ai.azure.com/models",
+            },
+        ),
+        ("mistral/mistral-large-latest", "mistralai", {"MISTRAL_API_KEY": "x"}),
+        ("grok/grok-4", "xai_sdk", {"XAI_API_KEY": "x"}),
+        (
+            "bedrock/eu.amazon.nova-pro-v1:0",
+            "aiobotocore",
+            {
+                "AWS_REGION": "eu-central-1",
+                "AWS_ACCESS_KEY_ID": "x",
+                "AWS_SECRET_ACCESS_KEY": "x",
+            },
+        ),
+    ],
+)
+def test_providers_extra_resolves_hosted_providers(monkeypatch, model, sdk, env):
+    # Run with `uv run --locked --extra providers`. No request is sent.
+    pytest.importorskip(sdk)
+    for name, value in env.items():
+        monkeypatch.setenv(name, value)
     assert get_model(model).name == model.split("/", 1)[1]

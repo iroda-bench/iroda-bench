@@ -14,7 +14,14 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-providers = ["anthropic", "google-genai"]
+providers = [
+    "aiobotocore>=2.18.0",
+    "anthropic",
+    "azure-ai-inference",
+    "google-genai",
+    "mistralai>=3.0.0",
+    "xai-sdk>=1.7.0",
+]
 
 [dependency-groups]
 dev = ["pytest", "ruff"]
