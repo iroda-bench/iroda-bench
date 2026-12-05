@@ -286,6 +286,18 @@ def test_bundled_harnesses_match_their_folders():
     assert folders == set(BUNDLED_HARNESSES)
 
 
+def test_freehand_requirements_pin_the_built_version():
+    dockerfile = (ROOT / "harnesses" / "Dockerfile").read_text()
+    version = re.search(r"^ARG FREEHAND_VERSION=(\S+)$", dockerfile, re.MULTILINE)[1]
+    requirements = (ROOT / "harnesses" / "freehand" / "requirements.txt").read_text()
+    pins = re.findall(r"^([\w.-]+)==(\S+)$", requirements, re.MULTILINE)
+    assert ("freehand-ai", version) in pins
+    assert all(
+        not line or line.startswith("#") or "==" in line
+        for line in requirements.splitlines()
+    )
+
+
 @pytest.mark.parametrize("guide", ["docs/agent.en.md", "docs/agent.hu.md"])
 def test_guides_list_the_pinned_versions(guide):
     dockerfile = (ROOT / "harnesses" / "Dockerfile").read_text()

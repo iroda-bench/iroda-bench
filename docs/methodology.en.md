@@ -15,7 +15,7 @@ See what each mode measures, how trials are graded, and what to record for a rep
 
 Compare models in the first mode under the same settings. To measure the effect of an agent harness, use the same exact model revision and the same cases in both modes. Record any differences in generation settings, transport and budgets. In agent mode, the executable can set its own generation options within the bridge's supported API. Report those options with the agent configuration.
 
-To compare harnesses, run the bundled harnesses and the reference agent with the same model and cases. Each bundled harness keeps its own prompt and loop and sees only the IRODA tools and its conversation-internal tools, with the network turned off. A vendor CLI is tuned for its own models, so report it with a shared model and with its native model where possible. Results with web access or other added tools belong to a separate configuration under their own harness name.
+To compare harnesses, run the bundled harnesses and the reference agent with the same model and cases. Each bundled harness keeps its own prompt and loop and sees only the IRODA tools and its conversation-internal tools, with the network turned off. Freehand is the exception: its only tool is a shell inside the container, and it calls the IRODA tools from that shell. Note this when you compare it with the other harnesses. A vendor CLI is tuned for its own models, so report it with a shared model and with its native model where possible. Results with web access or other added tools belong to a separate configuration under their own harness name.
 
 ## Trial lifecycle and isolation
 
