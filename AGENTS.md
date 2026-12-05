@@ -35,7 +35,7 @@ uv run --locked --extra providers pytest -m providers
 uv run --locked --extra providers pytest -m harness
 ~~~
 
-The Docker command requires Docker. The provider command checks hosted provider resolution with the optional SDKs. The last command builds and runs each bundled harness and needs Docker and the npm registry. These checks use no provider credentials. See [Contributing](CONTRIBUTING.md) for adding cases or preparing a change.
+The Docker command requires Docker. The provider command checks hosted provider resolution with the optional SDKs. The last command builds and runs each bundled harness and needs Docker, Docker Hub, the npm registry and PyPI. These checks use no provider credentials. See [Contributing](CONTRIBUTING.md) for adding cases or preparing a change.
 
 ## Magyar
 
@@ -72,4 +72,4 @@ uv run --locked --extra providers pytest -m providers
 uv run --locked --extra providers pytest -m harness
 ~~~
 
-Ezek a parancsok API-kulcs nélkül futnak. A `-m docker` parancshoz Docker kell. A szolgáltatói parancs az opcionális SDK-kkal ellenőrzi a hosztolt szolgáltatók betöltését. Az utolsó parancs felépíti és lefuttatja a mellékelt harnesseket, ehhez Docker és az npm-registry kell. Új esethez vagy módosításhoz lásd a [hozzájárulási útmutatót](CONTRIBUTING.md#magyar).
+Ezek a parancsok API-kulcs nélkül futnak. A `-m docker` parancshoz Docker kell. A szolgáltatói parancs az opcionális SDK-kkal ellenőrzi a hosztolt szolgáltatók betöltését. Az utolsó parancs felépíti és lefuttatja a mellékelt harnesseket, ehhez Docker, a Docker Hub, az npm-registry és a PyPI kell. Új esethez vagy módosításhoz lásd a [hozzájárulási útmutatót](CONTRIBUTING.md#magyar).

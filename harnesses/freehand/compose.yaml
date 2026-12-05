@@ -1,0 +1,16 @@
+services:
+  default:
+    build:
+      context: ../..
+      dockerfile: harnesses/Dockerfile
+      target: freehand
+      # Set NODE_IMAGE in the environment to build from a mirror or another
+      # pinned base image, and PYTHON_IMAGE for the Python runtime of the same
+      # Debian release. The image labels record the images that were used.
+      args:
+        - NODE_IMAGE
+        - PYTHON_IMAGE
+    command: ["sleep", "infinity"]
+    init: true
+    network_mode: none
+    stop_grace_period: 1s

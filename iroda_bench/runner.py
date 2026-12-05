@@ -35,7 +35,18 @@ SYSTEM_PROMPT = "Az IRODA eszközeivel oldd meg a feladatot. Magyarul válaszolj
 STDERR_LIMIT = 1_000_000
 REFERENCE_COMMAND = "python /app/example_agent.py"
 # Ready-made agent CLIs in harnesses/, each with its own image and Compose file.
-BUNDLED_HARNESSES = ("codex", "claude-code", "gemini-cli", "opencode")
+BUNDLED_HARNESSES = (
+    "codex",
+    "claude-code",
+    "gemini-cli",
+    "opencode",
+    "qwen-code",
+    "goose",
+    "grok-build",
+    "dsh",
+    "pi",
+    "freehand",
+)
 BUNDLED_COMMAND = "iroda-agent"
 # The bridge translates these model APIs with an optional SDK on the host.
 BRIDGE_SDKS = {"claude-code": "anthropic", "gemini-cli": "google.genai"}

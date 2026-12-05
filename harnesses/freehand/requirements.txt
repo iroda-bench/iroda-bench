@@ -1,0 +1,29 @@
+# Freehand and its dependencies, pinned so a rebuild installs the same Python
+# packages. After changing FREEHAND_VERSION in harnesses/Dockerfile, regenerate:
+#   echo "freehand-ai==<version>" | uv pip compile --python-version 3.12 \
+#     --python-platform x86_64-unknown-linux-gnu --no-header --no-annotate - \
+#     > harnesses/freehand/requirements.txt.new
+# then replace the lines below with the new file's.
+annotated-types==0.8.0
+anthropic==1.17.0
+anyio==4.16.0
+docstring-parser==0.18.0
+freehand-ai==0.1.2
+h11==0.16.0
+httpcore2==2.18.0
+httpx2==2.18.0
+idna==3.21
+jiter==0.19.0
+markdown-it-py==4.3.0
+mdurl==0.1.2
+opentelemetry-api==1.46.1
+prompt-toolkit==3.0.53
+pydantic==2.14.4
+pydantic-core==2.50.5
+pygments==2.21.0
+rich==15.0.0
+sniffio==1.3.1
+truststore==0.10.5
+typing-extensions==4.16.0
+typing-inspection==0.4.5
+wcwidth==0.9.6
