@@ -22,6 +22,9 @@
   <meta property="og:image:alt" content="IRODA: an open-source Hungarian LLM and AI agent benchmark for enterprise tasks.">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="../../mark.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&amp;family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&amp;display=swap">
   <link rel="stylesheet" href="../../tokens.css">
   <link rel="stylesheet" href="../../style.css">
   <script type="application/ld+json">
@@ -52,6 +55,10 @@
   </script>
 </head>
 <body>
+  <svg class="defs" width="0" height="0" aria-hidden="true" focusable="false"><defs>
+    <linearGradient id="spectrum" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#ffc42e"/><stop offset=".2" stop-color="#ff8a2a"/><stop offset=".45" stop-color="#ff4d8d"/><stop offset=".7" stop-color="#7a4dff"/><stop offset="1" stop-color="#22c3f3"/></linearGradient>
+    <filter id="rough" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="3.2"/></filter>
+  </defs></svg>
   <a class="skip" href="#main">Skip to content</a>
   <header class="masthead shell">
     <a class="brand" href="../"><img class="mark" src="../../mark.svg" width="48" height="48" alt=""><span><strong>IRODA</strong><small>Hungarian enterprise benchmark for AI agents and LLMs</small></span></a>
@@ -77,7 +84,7 @@
 
     <section id="modes" class="section">
       <p class="eyebrow">01 / RUN MODES</p>
-      <h2>What the two modes measure</h2>
+      <h2><span class="hl">What the two modes measure</span></h2>
       <p class="section-intro">Both modes use the same tasks, office tools and grading rules. Use model mode to compare LLMs. To measure the effect of an agent’s orchestration, use the same exact model revision in both modes.</p>
       <dl class="method-rows">
         <div><dt>Model mode</dt><dd><code>model_benchmark</code>. The case, seed database, Hungarian system prompt, MCP surface and Inspect tool-call loop are fixed. Only the model, its serving endpoint and generation settings vary.</dd></div>
@@ -87,7 +94,7 @@
 
     <section id="lifecycle" class="section">
       <p class="eyebrow">02 / TRIAL</p>
-      <h2>Every trial starts from a fresh copy</h2>
+      <h2><span class="hl">Every trial starts from a fresh copy</span></h2>
       <p class="section-intro">A trial is one execution of a case. Repeated trials are independent of each other.</p>
       <ol class="steps">
         <li>The host loads and validates the case.</li>
@@ -100,7 +107,7 @@
 
     <section id="grading" class="section">
       <p class="eyebrow">03 / GRADING</p>
-      <h2>Two grading rules, one unambiguous outcome</h2>
+      <h2><span class="hl">Two grading rules, one unambiguous outcome</span></h2>
       <p class="section-intro">A scored trial receives <code>C</code> (correct) or <code>I</code> (incorrect). Inspect’s accuracy metric maps these to 1 and 0, and repeated trials are averaged per case.</p>
       <dl class="method-rows">
         <div><dt><code>answer</code></dt><dd>A read task with read tools only. The grader parses the final answer as a JSON object. One <code>json</code> code fence is also accepted. Expected keys must have matching values and types, and extra keys are allowed.</dd></div>
@@ -110,7 +117,7 @@
 
     <section id="example" class="section">
       <p class="eyebrow">04 / GRADING EXAMPLE</p>
-      <h2>How the two public starter cases are graded</h2>
+      <h2><span class="hl">How the two public starter cases are graded</span></h2>
       <p class="section-intro">The examples use the real expected values of the public starter cases. The trials are illustrative, not measured results.</p>
 
       <h3>Read task: <code>office-date</code></h3>
@@ -148,7 +155,7 @@
 
     <section id="reporting" class="section">
       <p class="eyebrow">05 / REPORTING</p>
-      <h2>What we publish with every comparison</h2>
+      <h2><span class="hl">What we publish with every comparison</span></h2>
       <p class="section-intro">The run log identifies the inputs with the <code>seed_sha256</code> and <code>tasks_sha256</code> hashes. We record everything else separately.</p>
       <dl class="method-rows">
         <div><dt>Inputs</dt><dd>Commit or release, seed and task hashes, case IDs and the number of scheduled trials.</dd></div>
@@ -160,7 +167,7 @@
 
     <section id="limitations" class="section">
       <p class="eyebrow">06 / LIMITATIONS</p>
-      <h2>What the measurement can’t tell you yet</h2>
+      <h2><span class="hl">What the measurement can’t tell you yet</span></h2>
       <ul class="limits">
         <li>Version 0.1.0 has two public starter cases with published expected results. They check the measurement pipeline and are not yet enough to judge model quality.</li>
         <li>Public cases can end up in model training data, so a leaderboard needs a larger task set.</li>
