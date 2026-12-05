@@ -1,97 +1,99 @@
-# IRODA design system · The Case File
+# IRODA design system · The Lab Notebook
 
-`IRODA / DESIGN SYSTEM / v1.2`
+`IRODA / DESIGN SYSTEM / v2.0`
 
 Use this guide for new or revised IRODA web UI, documentation, benchmark reports, slides, announcements and contributor communications.
 
-[Magyar](design-system.hu.md) · [CSS tokens](design/tokens.css) · [Mark](design/mark.svg) · [Visual specimen](design/specimen.en.svg)
+[Magyar](design-system.hu.md) · [CSS tokens](design/tokens.css) · [Mark](design/mark.svg) · [Visual specimen](design/specimen.en.png) · [Specimen source](design/specimen.html)
 
-**Version 1.2 · 8 November 2026** [Changelog](#07--changelog)
+**Version 2.0 · 5 December 2026** [Changelog](#07--changelog)
 
 ## 01 / Identity
 
-IRODA is an open-source Hungarian enterprise benchmark for AI models and agents working on Hungarian-language business tasks. *Enterprise* names the audience and intended use, not the coverage, so claim only what the published cases support. The name stands for *Intelligent Reasoning for Office Decisions and Actions*. Spell it out once in introductory copy. The Case File borrows from the records the benchmark handles. Warm paper carries the narrative, ruled rows organize records, and a deep teal panel holds the evidence. Copper marks a primary action or the index of a section.
+IRODA is an open-source Hungarian enterprise benchmark for AI models and agents working on Hungarian-language business tasks. *Enterprise* names the audience and intended use, not the coverage, so claim only what the published cases support. The name stands for *Intelligent Reasoning for Office Decisions and Actions*. Spell it out once in introductory copy. The Lab Notebook presents the benchmark the way a careful experimenter keeps notes. White squared paper carries the page, headings are handwritten and marked with a highlighter, the reading text is a quiet serif, and the ideas are sketched in pencil. One red circle marks the word that matters, and a spectrum pencil stroke underlines the few links a reader should follow.
 
-![The Case File specimen showing the IRODA identity, three stages of a benchmark trial, and outcome labels](design/specimen.en.svg)
+![The Lab Notebook specimen with the IRODA mark, the palette, the typefaces, the three steps of a trial and the outcome labels](design/specimen.en.png)
 
-- **Use the mark with IRODA.** The folded sheet and its three rules refer to the starting records, task execution and verification. Use the supplied SVG at 32–48 px next to an uppercase sans-serif wordmark at weight 700 and .14em tracking. Keep at least one quarter of the mark’s width clear around the lockup. Use the mark alone from 24 px for favicons and avatars. Set empty alt text when the adjacent wordmark already gives the name. Do not recolor or stretch the mark, or add shadows or text to it. Its own background lets it work on light and dark surfaces.
-- **Index the work.** Use compact mono labels such as `01 / RECORDS`, `02 / EXECUTION`, `03 / VERIFICATION` in an actual workflow. Open a report or major section with a thin rule and a short index such as `RESULTS / MODEL`. Use indices as wayfinding, with a descriptive title beneath.
-- **Put evidence in the ledger.** Use deep teal for one focal evidence panel per major section. Use paper for the surrounding page and ruled rows for the details. Use copper for the lead action, small index labels and the mark’s fold. Give benchmark outcomes their own semantic colors.
+- **Use the mark with IRODA.** The folded sheet and its three lines refer to the starting records, task execution and verification. The last line and the fold are in pen. Use the supplied SVG at 32–48 px next to the IRODA wordmark in the serif face at weight 700 and .06em tracking. Keep at least one quarter of the mark’s width clear around the lockup. Use the mark alone from 24 px for favicons and avatars. Set empty alt text when the adjacent wordmark already gives the name. Do not recolor or stretch the mark, or add shadows or text to it. Its own ink background lets it work on light and dark surfaces.
+- **Annotate in pen.** Write section indices as short handwritten notes in pen above the heading, such as `methodology / verification` or `01 / run modes`, set in lowercase and tilted by `tilt-note`. Use indices as wayfinding, with a descriptive heading beneath. In plain text and Markdown, keep the mono form `IRODA / METHODOLOGY`.
+- **Mark one thing per view.** A page has one circled word, in its main heading. Each section heading sits on a highlighter stroke. The spectrum stroke is reserved for the key links of a view, step numbers and the final caption of a sketch. If everything is marked, nothing is.
 
 ## 02 / Foundations
 
-Use the `--iroda-*` tokens for web work, and keep color codes out of stylesheets. For print, slides and other tools, copy the same values. Version 1.x has one light palette. The teal panel is part of it, and it is not a dark mode. [CSS tokens](design/tokens.css)
+Use the `--iroda-*` tokens for web work, and keep color codes out of stylesheets. For print, slides and other tools, copy the same values. Version 2.x has one light palette, because pencil and highlighter only read on white paper. [CSS tokens](design/tokens.css)
 
 | Role | Foreground | Background |
 | --- | --- | --- |
-| Body and secondary text | Ink `#192B2C` (`ink`) or muted `#4C5E5C` (`muted`) | Paper `#F7F4EE` (`paper`) or surface `#FFFCF7` (`surface`) |
-| Links, section indices | Copper `#A43D27` (`copper`) | Paper, surface or copper wash `#F0DED2` (`copper-wash`) |
-| Primary action | White `#FFFFFF` (`on-copper`) | Copper, with hover `#80301F` (`copper-hover`) |
-| Evidence panel | Mint `#E5F3EB` (`on-ledger`), muted mint `#BDD4CB` (`muted-on-ledger`), peach `#FFB493` for links and indices (`copper-on-ledger`) | Ledger `#193536` (`ledger`) |
-| Rules | `#D9DCD3` for decorative separators (`rule`), `#526D6A` on the ledger (`rule-on-ledger`), `#727D77` for essential control boundaries (`control-border`) | The surface of the rule |
+| Body and secondary text | Ink `#25282E` (`ink`) or muted `#636872` (`muted`) | Paper `#FFFFFF` (`paper`) with grid lines `#E3EBF6` (`grid`) every 26 px (`grid-size`) |
+| Links, notes, step numbers, highlighted values | Pen `#C8254F` (`pen`) | Paper and grid |
+| The circled word | Circle `#E5383F` (`circle`), at 32 px or larger, with a rough ellipse in the same color | Paper and grid |
+| Section headings | Ink | Highlighter `#FFE872` (`highlight`) on the lower 45% of the line |
+| Key links and step numbers | Spectrum `#FF8A2A` → `#FF4A4A` → `#FF4D8D` → `#D43DD0` → `#7A4DFF` → `#3A78FF` (`spectrum`, `spectrum-1`–`6`) as a 7 px pencil stroke or as large handwritten text | Paper |
+| Lines | Ink pencil at 2.4 px (`pen-width`) for drawn boxes and sketches, hair `#D5D9DF` (`hair`) for separators and table rows | The surface of the line |
 
-**Measured contrast.** The table shows the lowest value among the permitted pairs. The [tests](../tests/test_docs.py) recompute these from the tokens.
+**Measured contrast.** The table shows the lowest value among the permitted pairs. Text crosses the grid lines, so text pairs are also measured against the grid color. The [tests](../tests/test_docs.py) recompute these from the tokens.
 
 | Pair | Ratio | Requirement |
 | --- | --- | --- |
-| Muted on paper | 6.25:1 | 4.5:1 |
-| Copper on copper wash | 4.91:1 | 4.5:1 |
-| White on copper | 6.41:1 | 4.5:1 |
-| Muted mint on ledger | 8.38:1 | 4.5:1 |
-| Peach on ledger | 7.61:1 | 4.5:1 |
-| Control border on copper wash | 3.27:1 | 3:1 |
+| Muted on grid | 4.66:1 | 4.5:1 |
+| Pen on grid | 4.56:1 | 4.5:1 |
+| Ink on highlighter | 11.98:1 | 4.5:1 |
+| Circle on grid | 3.52:1 | 3:1, large text only |
+| Ink on hair | 10.42:1 | 3:1 |
 
-Do not use copper on the ledger, where its contrast is only 2.04:1. Use peach instead. `rule` and `rule-on-ledger` are decorative, so do not use them for control boundaries or data.
+Circle red reaches only 4.23:1 on white, so use it for the circled word and drawings, never for body text or links. Do not put pen on the highlighter, where its contrast is 4.44:1. `hair` and `grid` are decorative, so do not use them for control boundaries or data.
 
-**Type.** Use Georgia for public-facing titles and section headings at regular weight, with 1.05–1.15 line height. Use the system sans-serif for body, forms and application headings. Use tabular numerals for values that share a column. Check all fonts with “Árvíztűrő tükörfúrógép”.
+**Type.** Use Caveat for the display title, section headings, notes, captions and key links. Use Newsreader for reading text, tables and forms. Use the system mono face for case IDs, hashes, commands and status labels. Use tabular numerals for values that share a column. Check all fonts with “Árvíztűrő tükörfúrógép”. The site loads Caveat and Newsreader from Google Fonts with the fallbacks in the tokens.
 
 | Level | Token | Size | Style |
 | --- | --- | --- | --- |
-| Display | `type-display` | 40–84 px | Georgia 400, line height `leading-display`, tracking `tracking-display` |
-| Section heading | `type-section` | 32–56 px | Same as display |
-| Small heading | `type-title` | 20 px | Sans-serif semibold |
-| Body | `type-body` | 16 px | Line height `leading-body`, measure near 65 characters (`measure`) |
-| Secondary | `type-small` | 14 px | Sans-serif |
-| Index, version, case ID, hash, code | `type-label` | 13–14 px | Mono. Indices use weight 700, line height `leading-label`, tracking `tracking-label`. |
+| Display | `type-display` | 54–116 px | Caveat 700, line height `leading-display`, tilted by `tilt-display`, centered |
+| Section heading | `type-section` | 36–52 px | Caveat 700 on the highlighter, centered, sentence case |
+| Note and small heading | `type-note` | 32 px | Caveat 700. Notes are in pen. |
+| Body | `type-body` | 19 px | Newsreader 400, line height `leading-body`, measure up to 720 px (`measure`), left-aligned |
+| Secondary | `type-small` | 15 px | Newsreader, muted |
+| Index, version, case ID, hash, code | `type-label` | 13–14 px | Mono, line height `leading-label` |
 
-**Space and shape.** Work on a 4 px grid. Use 8 px within a label group (`space-2`), 16 px between controls or rows (`space-4`), 24 px inside panels (`space-5`) and 48–64 px between major sections (`space-7`, `space-8`). Use 4 px corner radii for controls and 8 px for panels. Separate surfaces with rules and fill. Cap the content shell at 72 rem. Use 16 px side gutters on narrow screens and 24 px when space allows. Stack paired content when its labels or controls start to crowd. Preserve the reading order. Use 120 ms for small color transitions and respect reduced motion.
+**Paper, pencil and space.** Draw the grid on the page background, never inside a sheet or a code block. Work on a 4 px base with the `space-*` steps: 8 px within a label group, 16 px between rows, 26 px inside sheets (one grid square) and 64–84 px between major sections. Draw boxes with an ink border of `pen-width` on a pseudo-element behind the content, roughened by the shared SVG filter (`feTurbulence`, base frequency .035, two octaves, seed 7, displacement 3.2). Never apply the filter to text. Sheets use `radius-sheet`, and badges and small controls use `radius-pill`. Cap the content at 1080 px (`container`) with 20 px side gutters, 16 px on narrow screens. Center headings, figures and fact rows, and left-align paragraphs. Tilt sheets by at most .6° and remove the tilt on narrow screens. Stack columns below 760 px without changing the reading order.
 
-**Accessibility.** Target WCAG 2.2 AA. Maintain 4.5:1 for ordinary text and 3:1 for large text and meaningful control boundaries against adjacent colors. Use a visible 3 px focus outline with 3 px offset, copper on light surfaces and peach on the ledger. Test keyboard order, zoom and reflow at 320 CSS px. Design standalone controls around 44 × 44 CSS px targets. Pair color with text or a shape. Label inputs, icon-only actions and data graphics. [WCAG 2.2](https://www.w3.org/TR/WCAG22/)
+**Accessibility.** Target WCAG 2.2 AA. Maintain 4.5:1 for ordinary text and 3:1 for large text and meaningful control boundaries against adjacent colors, including the grid. Use a visible 2 px pen focus outline with 3 px offset, and 6 px around the key links. Test keyboard order, zoom and reflow at 320 CSS px. Design standalone controls around 44 × 44 CSS px targets (`target`). Pair color with text or a shape. Hide sketches from assistive technology only when a caption or paragraph next to them says the same thing. Label inputs, icon-only actions and data graphics. [WCAG 2.2](https://www.w3.org/TR/WCAG22/)
 
-**Motion.** Motion shows how the benchmark works. It never decorates. The signature movements are a ruled line that draws and a row that gets checked. Keep to existing tokens, and use `motion-draw` (800 ms) for a line that draws. Play once when the element comes into view, then hold the end state, so a still frame carries the full message. Anything that moves for more than 5 seconds needs a visible pause control. With reduced motion, or without JavaScript, show a static state with the same message and no lost content. Reserve the space up front so nothing shifts. Timelines are a pure function of time and are scrubbable. Don't use looping or moving backgrounds, parallax, scroll-jacking, particles, glow or motion blur.
+**Motion.** Motion shows how the benchmark works. It never decorates. The signature movements are a pencil line that draws and a row that gets checked. Keep to existing tokens, and use `motion-draw` (800 ms) for a line that draws and `motion-feedback` (150 ms) for hover changes such as a thicker spectrum stroke. Play once when the element comes into view, then hold the end state, so a still frame carries the full message. Anything that moves for more than 5 seconds needs a visible pause control. With reduced motion, or without JavaScript, show a static state with the same message and no lost content. Reserve the space up front so nothing shifts. Timelines are a pure function of time and are scrubbable. Don't use looping or moving backgrounds, parallax, scroll-jacking, particles, glow or motion blur.
 
 ## 03 / UI patterns
 
 | Pattern | Anatomy and behavior |
 | --- | --- |
-| Masthead | Skip link, mark, IRODA wordmark, short descriptor, navigation and text language switch. Use `lang`, `hreflang` and `aria-current` as appropriate. |
-| Section header | Rule, optional mono index, sentence-case heading, one paragraph of context. One primary action per section. Leave the period off the heading. |
-| Evidence panel | Index and title, one headline fact, then rows of labeled supporting details and a provenance link. Use descriptive link text with an underline. |
-| Card | Surface fill, `rule` border and 24 px padding, for options of equal rank side by side, such as the two benchmark modes. |
-| Fact row | Up to four real, sourced numbers in serif type above secondary copy. No illustrative or estimated figures, and include the limits too, such as the number of cases. |
-| Live case file | One trial played once inside an evidence panel: the tool calls, then the grader's checks, then the outcome labels. Label it “Illustrative example”, use real tool names, and give screen readers a text summary. Never present it as a measured result. |
-| Labeled rows | A definition list with ruled rows. The bold label stacks above its value on narrow screens. |
-| Disclosure | Native `details` and `summary` with a descriptive label. Keep the essential content visible while closed. |
-| Code block | Ledger fill, mint text, mono type and wrapping lines. It carries commands, so it does not count toward the one evidence panel per section. |
-| Actions and fields | Solid copper for the primary action, an outlined neutral control for a secondary action, and an underlined link for navigation in prose. Use a persistent field label, optional help and a specific inline error. Use native buttons for operations and links for navigation. |
-| Records and tables | Use real table headers and a caption. Keep identifiers copyable, align numbers right, show units in column headers and announce sorting changes. Keep wide tables in a labeled scroll region when reflow would obscure their relationships. |
-| Loading, empty and failed | Say what is loading. Explain why a view is empty if known and offer the relevant next step. For failures, name what failed and give a recovery action when one exists. Preserve usable data if only part of a view fails. Announce meaningful asynchronous updates. |
-| Footer | IRODA wordmark, short descriptor and a mono status label. |
+| Masthead | Skip link, mark, IRODA wordmark with a short descriptor, quiet serif navigation and a handwritten language switch whose current language sits on the highlighter. Use `lang`, `hreflang` and `aria-current` as appropriate. |
+| Hero | Centered and close to a full screen: the handwritten display question with one circled word, a handwritten subtitle in muted, one paragraph of context, the author line with the version and date, then up to three key links. |
+| Section header | Handwritten pen note as the index, the heading on the highlighter, then one paragraph of context. One primary action per section. Leave the period off the heading. |
+| Key links | Large Caveat link text with an optional 29 px icon and a 7 px spectrum pencil stroke beneath. The stroke thickens on hover. Use them for the few links a reader should follow, never in running text. |
+| Sketch | Up to three pencil drawings side by side, each with a handwritten caption and a circled step number. The last caption may use the spectrum. Draw with `pen-width` ink, use pen for what changes, and keep labels short. |
+| Notes | A definition list laid out as a two-column grid: the term as a handwritten pen note, the value in serif beneath. One column on narrow screens. |
+| Pencil box | A sheet with a drawn ink border and 26 px padding, for options of equal rank side by side, such as the two benchmark modes. A slight opposite tilt on each box is allowed. |
+| Pinned sheet | The live case file: one trial played once on a pencil-bordered sheet held by a strip of highlighter tape. Tool calls, then the grader's checks, then the outcome labels. Label it “Illustrative example”, use real tool names, and give screen readers a text summary. Never present it as a measured result. |
+| Fact row | Up to four real, sourced numbers in Newsreader 600 at section size, alternating ink and pen, with a muted caption under each. No illustrative or estimated figures, and include the limits too, such as the number of cases. |
+| Disclosure | Native `details` and `summary` with a handwritten pen label. Keep the essential content visible while closed. |
+| Code block | A white sheet with a pencil border, mono type and wrapping lines. It carries commands only. |
+| Fields and controls | Persistent serif field label, optional help and a specific inline error. Small controls are pills with an ink border and handwritten text, and turn highlighter on hover. Use native buttons for operations and links for navigation. Underline links in prose. |
+| Records and tables | Serif table on white with a 1.5 px ink rule above and below, a thin ink rule under the header and hair rules between rows. Use real table headers and a caption. Keep identifiers copyable, align numbers right, show units in column headers and announce sorting changes. Keep wide tables in a labeled scroll region. |
+| Loading, empty and failed | Say what is loading. Explain why a view is empty if known and offer the relevant next step; an empty result area is a dashed pencil sheet. For failures, name what failed and give a recovery action when one exists. Preserve usable data if only part of a view fails. Announce meaningful asynchronous updates. |
+| Footer | An ink rule, then the IRODA wordmark, short descriptor, license link and a mono status label, centered. |
 
-Use the outcome colors as ink/fill pairs. Include the label even when an icon is present. [CSS tokens](design/tokens.css)
+Use the outcome colors as ink/fill pairs with a 1.5 px border in the ink color. Include the label even when an icon is present. [CSS tokens](design/tokens.css)
 
 | Meaning | Label | Pair | Ink / fill |
 | --- | --- | --- | --- |
 | Grader returned `C` | Correct | `correct` | `#315443` / `#E0EADC` |
 | Grader returned `I` | Incorrect | `incorrect` | `#8D3029` / `#F6DFD9` |
 | Run error or unfinished trial | Run error / Incomplete | `attention` | `#68480F` / `#F5E8C9` |
-| Publication or roadmap state, unavailable value | Preview / Available / Coming soon / Planned / Unavailable | `neutral` | `#4C5E5C` / `#EBEEE8` |
+| Publication or roadmap state, unavailable value | Preview / Available / Coming soon / Planned / Unavailable | `neutral` | `#636872` / `#EEF0F3` |
 
 Keep outcome badges distinct from roadmap labels. Show “Unavailable” for a missing value and “0” for a measured zero. Preserve the underlying score and run state.
 
 ## 04 / Voice and localization
 
-Write like a colleague handing over a record. Start with what the reader can do, what changed, or what was observed. Use concrete verbs and sentence case in Hungarian and English titles, labels and descriptors. Keep one claim per sentence when reporting results. Expand an acronym at first use for a general audience. Use `IRODA` in both languages and distinguish the project from its fictional office, Rézrigó Élelmiszer-nagykereskedelmi Kft.
+Write like a colleague’s lab notes: plain, specific and checkable. Start with what the reader can do, what changed, or what was observed. Use concrete verbs and sentence case in Hungarian and English titles, labels and descriptors. Keep one claim per sentence when reporting results. Expand an acronym at first use for a general audience. Use `IRODA` in both languages and distinguish the project from its fictional office, Rézrigó Élelmiszer-nagykereskedelmi Kft.
 
 | English | Magyar |
 | --- | --- |
@@ -137,12 +139,12 @@ Use one word per concept, so claims and published results stay comparable across
 | --- | --- |
 | README or docs | One-sentence purpose, status, runnable next step and related references. Prefer selectable code and short headings. |
 | Release note, announcement or email | Name the release or change in the title. Open with the reader-facing change, state its scope, then give one next action. Link to the release or supporting artifact. In email, put key text in the message body. |
-| Slides, social cards and print | Use the mark, a short index, a serif title and one figure or evidence block. Add the version or source below the figure. Include the claim and key figures in surrounding text or alt text when exporting an image. |
+| Slides, social cards and print | Use squared paper, the mark with the wordmark, a handwritten title with at most one circled word and one sketch, chart or set of key points. Add the version or source in a pen note. Include the claim and key figures in surrounding text or alt text when exporting an image. |
 | Results page or report | Lead with what ran and what was scored. Separate model and agent modes. Show eligible denominators, scored counts, errors and incomplete trials. Include case/seed versions, exact model and agent configuration, date and a reproducibility link. Follow the [measurement methodology](methodology.en.md). |
 
 Use directly labeled horizontal bars or a compact table for comparisons. Start bar axes at zero. Show counts alongside percentages, identify the denominator and distinguish missing trials from incorrect answers. Use the same scale for comparable panels, and add accessible text or a table with the same values. Mark specimen data as illustrative. Describe the coverage of public starter cases before drawing conclusions about performance.
 
-**Chart colors.** Use ledger for a single series and copper for the highlighted value. For an outcome breakdown, use the outcome ink colors and separate adjacent segments with a 2 px paper gap, because those colors are hard to tell apart from each other. Show model and agent modes in separate panels rather than separating them by color. Give every segment a direct text label.
+**Chart colors.** Draw bars by hand: an ink outline at 1.6 px through the shared rough filter, muted or hair fills for the comparison series, and a pen fill for the highlighted series. Put values above the bars in serif, and the change against a baseline as a handwritten pen note. Cut a bar that runs past the chart with a visible break and keep the real value above it. For an outcome breakdown, use the outcome ink colors and separate adjacent segments with a 2 px paper gap. Show model and agent modes in separate panels rather than separating them by color. Give every segment a direct text label.
 
 ### Copy examples
 
@@ -166,7 +168,7 @@ Follow the summary with case-level results and the run configuration. Name the d
 
 ### Markdown
 
-Use the Case File structure in plain Markdown. The renderer supplies the palette and typography, including GitHub's dark mode, so use readable text labels for all states and do not rely on background color. Keep heading anchors stable when reformatting existing documents.
+Use the notebook structure in plain Markdown. The renderer supplies the palette and typography, including GitHub's dark mode, so use readable text labels for all states and do not rely on background color. Keep heading anchors stable when reformatting existing documents.
 
 Open every document with these items, in this order:
 
@@ -185,7 +187,7 @@ Open every document with these items, in this order:
 
 ## 06 / Applying and changing the system
 
-1. Start from this guide and the supplied assets. Both homepage languages load the same tokens and mark from `site/dist/`. After updating the canonical assets, refresh the deployed copies from the repository root with `cp docs/design/tokens.css docs/design/mark.svg site/dist/`. Keep `tokens.css` before `style.css` on both pages.
+1. Start from this guide and the supplied assets. Every site page loads the same tokens and mark from `site/dist/`, and the stylesheet uses only `--iroda-*` tokens. After updating the canonical assets, refresh the deployed copies from the repository root with `cp docs/design/tokens.css docs/design/mark.svg site/dist/`, then run `node site/og/render.js` to redraw the share images and the specimens. Keep `tokens.css` before `style.css` on every page.
 2. Review the smallest and widest layouts, long Hungarian labels, focus order, reduced motion, all relevant UI states and any exported or printed version. Verify that labels and claims agree across languages. `uv run --locked pytest tests/test_docs.py` checks the contrast pairs, document structure, language pair parity, relative links and the token copy.
 3. Update both guides, the relevant token or asset, and the changelog in the same change when introducing a shared rule. A new rule or token raises the minor version. Raise the major version when an existing token's value or meaning changes in a way that requires reworking earlier material. Keep versioned reports traceable to their benchmark configuration and design-system version.
 
@@ -193,6 +195,7 @@ Open every document with these items, in this order:
 
 | Version | Date | Change |
 | --- | --- | --- |
+| 2.0 | 5 December 2026 | The Lab Notebook replaces the Case File: squared paper, Caveat and Newsreader, pen, circle, highlighter and spectrum. New palette and type tokens replace the surface, copper, ledger and rule tokens. New patterns: hero, key links, sketch, notes, pencil box, pinned sheet and hand-drawn charts. The mark is recolored in ink and pen. The specimen is rendered from HTML. |
 | 1.2 | 8 November 2026 | Motion rules, live case file pattern and the `motion-draw` token. |
 | 1.1 | 8 November 2026 | Glossary, document structure and language pair rules. Token names, measured contrast, chart colors and new UI patterns. New tokens: `rule-on-ledger`, `leading-*`, `tracking-*`. Bilingual specimen and automated checks. Enterprise positioning, fact row. |
 | 1.0 | 8 November 2026 | First release. |

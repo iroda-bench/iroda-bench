@@ -13,31 +13,24 @@ SITE_TOKENS = ROOT / "site/dist/tokens.css"
 # Foreground, background and the WCAG minimum for that use.
 CONTRAST_PAIRS = [
     ("ink", "paper", 4.5),
-    ("ink", "surface", 4.5),
+    ("ink", "grid", 4.5),
+    ("ink", "highlight", 4.5),
     ("muted", "paper", 4.5),
-    ("muted", "surface", 4.5),
-    ("muted", "copper-wash", 4.5),
-    ("copper", "paper", 4.5),
-    ("copper", "surface", 4.5),
-    ("copper", "copper-wash", 4.5),
-    ("on-copper", "copper", 4.5),
-    ("on-copper", "copper-hover", 4.5),
-    ("on-ledger", "ledger", 4.5),
-    ("muted-on-ledger", "ledger", 4.5),
-    ("copper-on-ledger", "ledger", 4.5),
+    ("muted", "grid", 4.5),
+    ("pen", "paper", 4.5),
+    ("pen", "grid", 4.5),
     ("correct-ink", "correct-fill", 4.5),
     ("incorrect-ink", "incorrect-fill", 4.5),
     ("attention-ink", "attention-fill", 4.5),
     ("neutral-ink", "neutral-fill", 4.5),
-    ("control-border", "paper", 3),
-    ("control-border", "surface", 3),
-    ("control-border", "copper-wash", 3),
+    ("circle", "paper", 3),
+    ("circle", "grid", 3),
     ("focus", "paper", 3),
-    ("focus-on-ledger", "ledger", 3),
-    ("correct-ink", "paper", 3),
-    ("incorrect-ink", "paper", 3),
-    ("attention-ink", "paper", 3),
-    ("ledger", "paper", 3),
+    ("focus", "grid", 3),
+    ("ink", "hair", 3),
+    ("correct-ink", "grid", 3),
+    ("incorrect-ink", "grid", 3),
+    ("attention-ink", "grid", 3),
 ]
 
 DOC_PAIRS = [
@@ -94,9 +87,13 @@ def test_token_contrast(foreground, background, minimum):
     assert contrast(values[foreground], values[background]) >= minimum
 
 
-def test_copper_stays_off_the_ledger():
+@pytest.mark.parametrize(
+    ("foreground", "background"), [("circle", "paper"), ("pen", "highlight")]
+)
+def test_reserved_pairs_stay_reserved(foreground, background):
+    """The guide limits these pairs to large text or decoration."""
     values = tokens()
-    assert contrast(values["copper"], values["ledger"]) < 3
+    assert contrast(values[foreground], values[background]) < 4.5
 
 
 @pytest.mark.skipif(not SITE_TOKENS.exists(), reason="site checkout is not present")

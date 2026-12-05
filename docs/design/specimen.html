@@ -1,0 +1,101 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <!-- Source of specimen.hu.png and specimen.en.png. Render with: node site/og/render.js -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&amp;family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&amp;display=swap">
+  <link rel="stylesheet" href="./tokens.css">
+  <style>
+    * { box-sizing: border-box; }
+    html, body { margin: 0; }
+    body {
+      width: 1120px;
+      height: 600px;
+      padding: 34px 56px;
+      background-color: var(--iroda-paper);
+      background-image: linear-gradient(var(--iroda-grid) 1px, transparent 1px), linear-gradient(90deg, var(--iroda-grid) 1px, transparent 1px);
+      background-size: var(--iroda-grid-size) var(--iroda-grid-size);
+      color: var(--iroda-ink);
+      font: var(--iroda-type-body)/var(--iroda-leading-body) var(--iroda-font-serif);
+    }
+    .top { display: flex; align-items: center; justify-content: space-between; }
+    .lockup { display: flex; align-items: center; gap: 12px; font: 700 30px/1 var(--iroda-font-serif); letter-spacing: .06em; }
+    .version { color: var(--iroda-pen); font: 700 28px/1 var(--iroda-font-hand); transform: rotate(var(--iroda-tilt-note)); }
+    h1 { margin: 34px 0 0; font: 700 96px/var(--iroda-leading-display) var(--iroda-font-hand); transform: rotate(var(--iroda-tilt-display)); }
+    .circled { position: relative; display: inline-block; margin-inline: .18em; color: var(--iroda-circle); }
+    .circled svg { position: absolute; inset: -6% -10% -12% -10%; width: 120%; height: 118%; overflow: visible; }
+    .circled ellipse { fill: none; stroke: var(--iroda-circle); stroke-width: 3.5; vector-effect: non-scaling-stroke; filter: url(#rough); }
+    .grid3 { display: grid; grid-template-columns: 1.15fr 1fr 1fr; gap: 40px; margin-top: 52px; }
+    h2 { display: inline; margin: 0; padding-inline: 5px; font: 700 34px/1.2 var(--iroda-font-hand); background: linear-gradient(transparent 55%, var(--iroda-highlight) 55%); }
+    .col > p:not(.label) { margin: 14px 0 0; font-size: 17px; }
+    .sw { display: flex; gap: 10px; margin-top: 16px; }
+    .sw div { flex: 1; }
+    .sw i { display: block; height: 46px; border: 1.6px solid var(--iroda-ink); border-radius: 6px; filter: url(#rough); }
+    .sw span { display: block; margin-top: 6px; color: var(--iroda-muted); font: 12.5px/1.3 var(--iroda-font-mono); }
+    .bar { height: 12px; margin-top: 18px; border-radius: 6px; background: var(--iroda-spectrum); filter: url(#rough); }
+    .hand { margin-top: 16px; font: 700 38px/1 var(--iroda-font-hand); }
+    .note { color: var(--iroda-pen); font: 700 var(--iroda-type-note)/1 var(--iroda-font-hand); }
+    .label { color: var(--iroda-muted); font: var(--iroda-type-label)/var(--iroda-leading-label) var(--iroda-font-mono); }
+    .steps { margin: 16px 0 0; padding: 0; list-style: none; }
+    .steps li { display: flex; align-items: center; gap: 10px; padding: 7px 0; border-top: 1px solid var(--iroda-hair); font-size: 17px; }
+    .steps b { display: inline-grid; place-items: center; width: 26px; height: 26px; border: 2px solid var(--iroda-pen); border-radius: 50%; color: var(--iroda-pen); font: 700 18px/1 var(--iroda-font-hand); }
+    .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+    .badge { padding: 1px 9px; border: 1.5px solid currentcolor; border-radius: var(--iroda-radius-pill); font: 600 14px/1.5 var(--iroda-font-serif); }
+    .ok { color: var(--iroda-correct-ink); background: var(--iroda-correct-fill); }
+    .bad { color: var(--iroda-incorrect-ink); background: var(--iroda-incorrect-fill); }
+    .warn { color: var(--iroda-attention-ink); background: var(--iroda-attention-fill); }
+    .neutral { color: var(--iroda-neutral-ink); background: var(--iroda-neutral-fill); }
+    .link { display: inline-flex; flex-direction: column; align-items: center; margin-top: 18px; font: 700 36px/1 var(--iroda-font-hand); }
+    .link::after { content: ""; width: 104%; height: 7px; margin-top: 2px; border-radius: 4px; background: var(--iroda-spectrum); transform: rotate(-1deg); filter: url(#rough); }
+  </style>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute"><filter id="rough" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="3.2"/></filter></svg>
+  <div class="top">
+    <div class="lockup"><img src="./mark.svg" width="40" height="40" alt="">IRODA</div>
+    <div class="version" data-hu="arculat / v2.0" data-en="design system / v2.0"></div>
+  </div>
+  <h1><span data-hu="A" data-en="The"></span><span class="circled"><span data-hu="labornapló" data-en="Lab"></span><svg viewBox="0 0 200 100" preserveAspectRatio="none"><ellipse cx="100" cy="50" rx="96" ry="44"/></svg></span><span data-hu="" data-en="Notebook"></span></h1>
+  <div class="grid3">
+    <div class="col">
+      <h2 data-hu="Papír és tollak" data-en="Paper and pens"></h2>
+      <div class="sw">
+        <div><i style="background:var(--iroda-ink)"></i><span>ink</span></div>
+        <div><i style="background:var(--iroda-muted)"></i><span>muted</span></div>
+        <div><i style="background:var(--iroda-pen)"></i><span>pen</span></div>
+        <div><i style="background:var(--iroda-circle)"></i><span>circle</span></div>
+        <div><i style="background:var(--iroda-highlight)"></i><span>highlight</span></div>
+      </div>
+      <div class="bar"></div>
+      <p class="label" style="margin-top:8px">spectrum</p>
+    </div>
+    <div class="col">
+      <h2 data-hu="Betűk" data-en="Type"></h2>
+      <div class="hand">Árvíztűrő tükörfúrógép</div>
+      <p data-hu="Talpas törzsszöveg: Newsreader, 19 px, 1,55 sorköz." data-en="Serif body: Newsreader, 19 px, 1.55 leading."></p>
+      <p class="note" style="margin-top:12px" data-hu="tollal írt jegyzet" data-en="a note in pen"></p>
+      <p class="label">quote-follow-up · seed_sha256</p>
+    </div>
+    <div class="col">
+      <h2 data-hu="Egy próbálkozás" data-en="One trial"></h2>
+      <ol class="steps">
+        <li><b>1</b><span data-hu="Friss adatbázis-másolat" data-en="A fresh database copy"></span></li>
+        <li><b>2</b><span data-hu="Az agent eszközöket hív" data-en="The agent calls tools"></span></li>
+        <li><b>3</b><span data-hu="A pontozó ellenőriz" data-en="The grader checks"></span></li>
+      </ol>
+      <div class="badges">
+        <span class="badge ok" data-hu="Helyes" data-en="Correct"></span>
+        <span class="badge bad" data-hu="Helytelen" data-en="Incorrect"></span>
+        <span class="badge warn" data-hu="Futtatási hiba" data-en="Run error"></span>
+        <span class="badge neutral" data-hu="Előzetes" data-en="Preview"></span>
+      </div>
+      <span class="link" data-hu="Futtatás" data-en="Run it"></span>
+    </div>
+  </div>
+  <script>
+    const lang = new URLSearchParams(location.search).get("lang") === "en" ? "en" : "hu";
+    document.documentElement.lang = lang;
+    for (const el of document.querySelectorAll("[data-hu]")) el.textContent = el.dataset[lang];
+  </script>
+</body>
+</html>
