@@ -17,9 +17,10 @@ uv run --locked ruff format --check
 uv run --locked pytest -m 'not docker'
 uv run --locked pytest -m docker
 uv run --locked --extra providers pytest -m providers
+uv run --locked --extra providers pytest -m harness
 ~~~
 
-To run the two subsets together, use `uv run --locked pytest`. The last command checks that each documented hosted provider resolves with the optional SDKs installed. It sends no requests. Provider tests that need the optional SDKs are skipped without `--extra providers`. When you add a provider to the run guide, add a case to these tests. GitHub Actions runs the locked install, Ruff checks and full suite on Ubuntu, then repeats the provider checks with the optional SDKs. Run an actual model separately when you need evidence about provider behavior. [CI configuration](.github/workflows/ci.yml)
+To run the two subsets together, use `uv run --locked pytest`. The last command checks that each documented hosted provider resolves with the optional SDKs installed. It sends no requests. The harness command builds each bundled agent CLI from the npm registry and runs both cases with a scripted model. Plain `pytest` skips it. Provider tests that need the optional SDKs are skipped without `--extra providers`. When you add a provider to the run guide, add a case to these tests. GitHub Actions runs the locked install, Ruff checks and full suite on Ubuntu, then repeats the provider checks with the optional SDKs. Run an actual model separately when you need evidence about provider behavior. [CI configuration](.github/workflows/ci.yml)
 
 ## Add or change a case
 
@@ -55,9 +56,10 @@ uv run --locked ruff format --check
 uv run --locked pytest -m 'not docker'
 uv run --locked pytest -m docker
 uv run --locked --extra providers pytest -m providers
+uv run --locked --extra providers pytest -m harness
 ~~~
 
-A két részhalmazt együtt az `uv run --locked pytest` futtatja. Az utolsó parancs azt ellenőrzi, hogy a dokumentált hosztolt szolgáltatók az opcionális SDK-kkal betöltődnek-e. Kérést nem küld. Az opcionális SDK-t igénylő szolgáltatói tesztek a `--extra providers` nélkül kimaradnak. Ha új szolgáltatót veszel fel a futtatási útmutatóba, adj hozzá esetet ezekhez a tesztekhez. A GitHub Actions Ubuntun telepíti a rögzített függőségeket, ellenőrzi a forrást Ruff-fal, lefuttatja a teljes tesztcsomagot, majd az opcionális SDK-kkal megismétli a szolgáltatói ellenőrzéseket. A szolgáltató viselkedéséről külön, éles modellfutással gyűjts bizonyítékot. [CI-konfiguráció](.github/workflows/ci.yml)
+A két részhalmazt együtt az `uv run --locked pytest` futtatja. Az utolsó parancs azt ellenőrzi, hogy a dokumentált hosztolt szolgáltatók az opcionális SDK-kkal betöltődnek-e. Kérést nem küld. A harnessparancs az npm-registryből felépíti a mellékelt agent-CLI-ket, és programozott modellel mindkét esetet lefuttatja. A sima `pytest` ezt kihagyja. Az opcionális SDK-t igénylő szolgáltatói tesztek a `--extra providers` nélkül kimaradnak. Ha új szolgáltatót veszel fel a futtatási útmutatóba, adj hozzá esetet ezekhez a tesztekhez. A GitHub Actions Ubuntun telepíti a rögzített függőségeket, ellenőrzi a forrást Ruff-fal, lefuttatja a teljes tesztcsomagot, majd az opcionális SDK-kkal megismétli a szolgáltatói ellenőrzéseket. A szolgáltató viselkedéséről külön, éles modellfutással gyűjts bizonyítékot. [CI-konfiguráció](.github/workflows/ci.yml)
 
 ### Új eset vagy esetmódosítás
 

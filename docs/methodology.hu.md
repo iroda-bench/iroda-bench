@@ -15,6 +15,8 @@ Itt találod, mit mér a két mód, hogyan zajlik a pontozás, és mit kell rög
 
 Az első módban azonos beállításokkal hasonlítsd össze a modelleket. Az agent vezérlésének hatását ugyanazzal a pontos modellverzióval és ugyanazokkal a feladatokkal mérd mindkét módban. Rögzítsd az eltérő generálási beállításokat, átviteli módokat és limiteket. Az agentmódban a program a híd által támogatott API keretein belül saját generálási opciókat adhat meg. Ezeket az agent konfigurációjával együtt közöld.
 
+A harnessek összevetéséhez a mellékelt harnesseket és a referencia-agentet ugyanazzal a modellel és ugyanazokkal a feladatokkal futtasd. Minden mellékelt harness megtartja a saját promptját és vezérlését, és kikapcsolt hálózat mellett csak az IRODA eszközeit és a beszélgetésen belüli saját eszközeit látja. A gyártói CLI-ket a saját modelljeikre hangolták, ezért közös modellel és lehetőleg a saját modelljükkel is közöld az eredményt. A webes hozzáféréssel vagy más hozzáadott eszközzel kapott eredmények külön konfigurációnak számítanak, saját harnessnévvel.
+
 ## A próbálkozás életciklusa és elkülönítése
 
 1. A gazdagép beolvassa és validálja az esetet az `iroda_bench/tasks.jsonl` fájlból.

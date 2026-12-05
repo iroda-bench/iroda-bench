@@ -2,6 +2,8 @@
 
 UV_RUN_ARGS ?=
 INSPECT_ARGS ?=
+# Bundled harnesses whose model API the host bridge translates with an optional SDK.
+BRIDGE_SDK_HARNESSES = claude-code gemini-cli
 UV_RUN = uv run --locked $(UV_RUN_ARGS)
 INSPECT = $(UV_RUN) inspect
 
@@ -27,13 +29,14 @@ help:
 	  '  test-docker  Run Docker tests' \
 	  '  test-all     Run the full test suite with Docker' \
 	  '  test-providers Check provider resolution with optional SDKs' \
-	  '  docker-build Build the reference agent image' \
+	  '  docker-build Build the reference agent image, or a bundled one with HARNESS' \
 	  '' \
 	  'Evaluations' \
 	  '  eval-model   Run the fixed model loop' \
 	  '  eval-agent   Run the Docker agent' \
 	  '  Pass MODEL on the make command line. Optional variables are SAMPLE, BASE_URL, and LOG_DIR.' \
 	  '  eval-agent also takes HARNESS, COMMAND, and COMPOSE. Logs go to LOG_DIR/<model>/<harness>.' \
+	  '  Bundled harnesses: codex, claude-code, gemini-cli, opencode. They need only HARNESS.' \
 	  '  Use INSPECT_ARGS for extra Inspect options and UV_RUN_ARGS for uv options.' \
 	  '  Example: make eval-model MODEL=ollama/qwen3:4b SAMPLE=office-date' \
 	  '' \
@@ -75,7 +78,7 @@ test-providers:
 check: lint format-check test
 
 docker-build:
-	docker compose -f environment/compose.yaml build
+	docker compose -f $(if $(HARNESS),harnesses/$(HARNESS)/compose.yaml,environment/compose.yaml) build
 
 # Logs go to $(LOG_DIR)/<model>/<harness>/. The model folder is the Inspect
 # model identifier with every character outside A-Z a-z 0-9 . _ - replaced by _.
@@ -101,7 +104,9 @@ eval-model eval-agent: eval-%:
 	model=$$(printf '%s' $(call quote,$(MODEL)) | tr -c 'A-Za-z0-9._-' '_'); \
 	log_dir=$(call quote,$(or $(LOG_DIR),logs))"/$$model/$$harness"; \
 	printf 'Logging to %s\n' "$$log_dir"; \
-	$(INSPECT) eval benchmark.py@$*_benchmark \
+	uv run --locked $(UV_RUN_ARGS) \
+	  $(if $(and $(filter agent,$*),$(filter $(BRIDGE_SDK_HARNESSES),$(HARNESS))),--extra providers) \
+	  inspect eval benchmark.py@$*_benchmark \
 	  --model $(call quote,$(MODEL)) --log-dir "$$log_dir" \
 	  $(if $(filter agent,$*),-T "harness=$$harness") \
 	  $(if $(COMMAND),-T $(call quote,command=$(COMMAND))) \

@@ -37,5 +37,6 @@ testpaths = ["tests"]
 pythonpath = ["."]
 markers = [
     "docker: requires a running Docker daemon",
+    "harness: builds and runs the bundled agent harnesses (Docker and the npm registry)",
     "providers: checks that hosted model providers resolve",
 ]

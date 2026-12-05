@@ -28,3 +28,6 @@ logs/
 
 # macOS metadata
 .DS_Store
+
+# Local agent harnesses that are not part of the repository
+harnesses/local/

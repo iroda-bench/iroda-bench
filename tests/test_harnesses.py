@@ -1,0 +1,202 @@
+"""Bundled agent harnesses: setup checks and end-to-end runs with a scripted model.
+
+The `harness` runs build each CLI image, which needs the npm registry. Run them
+with `uv run --locked --extra providers pytest -m harness`.
+"""
+
+import asyncio
+import json
+import re
+import shutil
+import subprocess
+from tempfile import mkdtemp
+
+import pytest
+import yaml
+from inspect_ai import eval
+from inspect_ai.model import (
+    ChatCompletionChoice,
+    ChatMessageAssistant,
+    ModelOutput,
+    get_model,
+)
+from inspect_ai.tool import ContentText, ToolCall, ToolDef, tool
+
+from iroda import SEED, Iroda
+from iroda_bench.runner import (
+    BRIDGE_SDKS,
+    BUNDLED_COMMAND,
+    BUNDLED_HARNESSES,
+    DATASET,
+    REFERENCE_COMMAND,
+    ROOT,
+    default_command,
+    harness_compose,
+    make_task,
+    plain_text,
+)
+from iroda_bench.scoring import load_tasks
+from mcp_server import make_server
+
+# Tools a harness may offer besides the IRODA tools. Each one stays inside the
+# conversation (planning, to-do lists, MCP plumbing). A CLI upgrade that adds a
+# shell, file, web or subagent tool fails the run until the wrapper removes it.
+INTERNAL_TOOLS = {
+    "codex": {
+        "list_mcp_resources",
+        "list_mcp_resource_templates",
+        "read_mcp_resource",
+        "request_user_input",
+        "get_goal",
+        "create_goal",
+        "update_goal",
+    },
+    "claude-code": {"DeferredToolPlaceholder"},
+    "gemini-cli": {"update_topic", "enter_plan_mode"},
+    "opencode": {"todowrite"},
+}
+# How each CLI names the tools of the `iroda` MCP server.
+PREFIXES = ("mcp__iroda__", "mcp_iroda_", "iroda_", "")
+
+
+def iroda_tool_names(directory) -> set[str]:
+    """All IRODA tool names, read from a writable copy of the seed."""
+    database = directory / "names.db"
+    shutil.copyfile(SEED, database)
+    tools = asyncio.run(make_server(Iroda(database, True)).list_tools())
+    return {tool.name for tool in tools}
+
+
+def iroda_name(name: str, names: set[str]) -> str | None:
+    for prefix in PREFIXES:
+        if name.startswith(prefix) and name.removeprefix(prefix) in names:
+            return name.removeprefix(prefix)
+    return None
+
+
+def test_internal_tools_cover_each_harness():
+    assert set(INTERNAL_TOOLS) == set(BUNDLED_HARNESSES)
+
+
+@pytest.mark.parametrize("harness", BUNDLED_HARNESSES)
+def test_bundled_harness_setup(harness):
+    assert default_command(harness) == BUNDLED_COMMAND
+    compose = harness_compose(harness)
+    assert compose == ROOT / "harnesses" / harness / "compose.yaml"
+    service = yaml.safe_load(compose.read_text())["services"]["default"]
+    assert service["network_mode"] == "none"
+    assert service["build"]["target"] == harness
+    dockerfile = (ROOT / "harnesses" / "Dockerfile").read_text()
+    assert re.search(rf"^FROM base AS {re.escape(harness)}$", dockerfile, re.MULTILINE)
+    assert f"ENV IRODA_HARNESS={harness}\n" in dockerfile
+    wrapper = (ROOT / "harnesses" / "run.mjs").read_text()
+    assert re.search(rf'^  async "?{re.escape(harness)}"?\(', wrapper, re.MULTILINE)
+
+
+def test_other_names_use_the_reference_agent():
+    assert default_command("my-agent") == REFERENCE_COMMAND
+    assert harness_compose("my-agent") == ROOT / "environment" / "compose.yaml"
+
+
+@pytest.mark.parametrize("harness", sorted(BRIDGE_SDKS))
+def test_bridge_sdk_is_required(monkeypatch, harness):
+    monkeypatch.setattr("importlib.util.find_spec", lambda name: None)
+    with pytest.raises(ValueError, match="--extra providers"):
+        make_task(BUNDLED_COMMAND, harness)
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="Node.js is not installed")
+def test_wrapper_parses():
+    subprocess.run(["node", "--check", str(ROOT / "harnesses" / "run.mjs")], check=True)
+
+
+def test_plain_text_joins_text_parts():
+    @tool
+    def lookup():
+        async def execute(code: str):
+            """Look up a code.
+
+            Args:
+                code: The code.
+            """
+            return [ContentText(text='{"a": 1}'), ContentText(text=code)]
+
+        return execute
+
+    wrapped = plain_text(lookup())
+    assert asyncio.run(wrapped(code="x")) == '{"a": 1}\nx'
+    original, copy = ToolDef(lookup()), ToolDef(wrapped)
+    assert (copy.name, copy.description) == (original.name, original.description)
+    assert copy.parameters == original.parameters
+
+
+@pytest.mark.harness
+@pytest.mark.parametrize("case", load_tasks(DATASET), ids=lambda case: case.id)
+@pytest.mark.parametrize("harness", BUNDLED_HARNESSES)
+def test_harness_roundtrip(tmp_path, monkeypatch, harness, case):
+    monkeypatch.setattr(
+        "iroda_bench.runner.mkdtemp", lambda **kwargs: mkdtemp(dir=tmp_path, **kwargs)
+    )
+    names = iroda_tool_names(tmp_path)
+    requests = []
+
+    if case.kind == "answer":
+        tool_name, args = "irodai_kornyezet", {}
+        completion = json.dumps(case.expected)
+        expected_in_result = case.expected["fordulonap"]
+    else:
+        tool_name = "feladat_letrehozas"
+        args = case.expected.model_dump(exclude={"ajanlat_id"})
+        args["ugy"] = {"tipus": "ajánlat", "azonosito": case.expected.ajanlat_id}
+        completion = "Létrehoztam a feladatot."
+        expected_in_result = "hatarido"
+
+    def respond(messages, tools, tool_choice, config):
+        offered = {tool.name: iroda_name(tool.name, names) for tool in tools}
+        requests.append(offered)
+        results = [message for message in messages if message.role == "tool"]
+        # Requests without tools are the CLI's own side calls, such as titles.
+        if results or not tools:
+            if results:
+                assert expected_in_result in results[-1].text
+                assert not results[-1].text.lstrip().startswith("[")
+            return ModelOutput.from_content("model", completion)
+        name = next(full for full, short in offered.items() if short == tool_name)
+        message = ChatMessageAssistant(
+            content="",
+            tool_calls=[ToolCall(id="call_1", function=name, arguments=args)],
+        )
+        return ModelOutput(
+            model="model",
+            choices=[ChatCompletionChoice(message=message, stop_reason="tool_calls")],
+        )
+
+    log = eval(
+        make_task(BUNDLED_COMMAND, harness),
+        model=get_model("mockllm/model", custom_outputs=respond, memoize=False),
+        sample_id=case.id,
+        display="none",
+        log_dir=str(tmp_path / "logs"),
+        debug_errors=True,
+    )[0]
+    assert log.status == "success"
+    sample = log.samples[0]
+    assert sample.scores["office_score"].value == "C"
+    assert sample.metadata["agent"]["returncode"] == 0
+
+    with_tools = [offered for offered in requests if offered]
+    assert with_tools
+    for offered in with_tools:
+        extra = {full for full, short in offered.items() if short is None}
+        assert extra <= INTERNAL_TOOLS[harness]
+        visible = {short for short in offered.values() if short is not None}
+        assert ("feladat_letrehozas" in visible) == (case.kind == "task_insert")
+        assert "irodai_kornyezet" in visible
+
+    image = sample.metadata["agent"]["image"]
+    assert image["network_mode"] == "none"
+    assert (
+        image["labels"]["org.opencontainers.image.title"] == f"iroda-harness-{harness}"
+    )
+    assert log.eval.metadata["harness"] == harness
+    assert log.eval.metadata["command"] == BUNDLED_COMMAND
